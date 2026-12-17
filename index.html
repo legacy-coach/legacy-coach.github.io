@@ -8,8 +8,14 @@
 <meta name="theme-color" content="#0b0a12">
 <script>try{var t=localStorage.getItem('lc.tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="icone/ruota.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone/icona-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Legacy Coach">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=6">
+<link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body data-vista="mazzo">
 <div class="sfondo" aria-hidden="true"></div>
@@ -38,6 +44,13 @@
 </header>
 
 <main class="contenuto">
+  <div class="banner-installa cornice" id="banner-installa" hidden>
+    <p id="banner-testo">Installa Legacy Coach: si apre come una vera app, anche dalla schermata Home.</p>
+    <div class="bottoni-riga">
+      <button class="btn btn-oro btn-mini" id="btn-installa" data-azione="installa">Installa</button>
+      <button class="btn btn-mini" data-azione="banner-chiudi" aria-label="Chiudi l'avviso">Non ora</button>
+    </div>
+  </div>
   <section class="intestazione-mazzo">
     <div class="titolo-mazzo">
       <p class="etichetta">Il tuo mazzo · Legacy</p>
@@ -46,7 +59,7 @@
     <div class="azioni-mazzo">
       <button class="btn" data-azione="rinomina">Rinomina</button>
       <button class="btn" data-azione="importa">Importa</button>
-      <button class="btn" data-azione="copia">Copia lista</button>
+      <button class="btn" data-azione="esporta">Esporta</button>
       <button class="btn btn-oro" data-azione="nuovo">Nuovo mazzo</button>
     </div>
   </section>
@@ -98,18 +111,45 @@
   <div class="riga-bottoni"><button class="btn btn-oro" data-azione="nuovo">Nuovo mazzo</button></div>
 </dialog>
 
-<dialog class="dlg" id="dlg-importa">
+<dialog class="dlg dlg-largo" id="dlg-importa">
   <button class="chiudi" data-azione="chiudi" aria-label="Chiudi">×</button>
-  <h2 class="titolo-sezione">Importa una lista</h2>
-  <p class="aiuto">Incolla la lista da Arena, Moxfield, MTGO o simili. Una carta per riga, per esempio <b>4 Swords to Plowshares</b>. Il sideboard può stare dopo una riga vuota o sotto la scritta Sideboard.</p>
-  <label class="etichetta-campo" for="imp-nome">Nome del mazzo</label>
-  <input class="campo" id="imp-nome" type="text" value="Mazzo importato" maxlength="60">
-  <label class="etichetta-campo" for="imp-testo">Lista delle carte</label>
-  <textarea class="campo" id="imp-testo" rows="10" placeholder="4 Mother of Runes&#10;4 Thalia, Guardian of Thraben&#10;…&#10;&#10;Sideboard&#10;2 Rest in Peace"></textarea>
-  <p class="esito" id="imp-esito" role="status"></p>
-  <div class="riga-bottoni">
-    <button class="btn" data-azione="chiudi">Annulla</button>
-    <button class="btn btn-oro" id="btn-importa-ok" data-azione="importa-ok">Importa</button>
+  <h2 class="titolo-sezione">Importa un mazzo</h2>
+  <div id="imp-passo1">
+    <p class="aiuto">Incolla qui <b>qualsiasi cosa</b> contenga delle carte: un elenco scritto a mano, il testo copiato da un sito, da Arena o da un PDF. Non serve un formato preciso: le riconosco e le rimetto in ordine io.</p>
+    <textarea class="campo" id="imp-testo" rows="9" placeholder="Per esempio:&#10;4 Swords to Plowshares&#10;Brainstorm x4&#10;Force of Will 4&#10;3 Wasteland, 4 Rishadan Port"></textarea>
+    <div class="riga-bottoni sinistra">
+      <button class="btn" data-azione="scegli-file">Scegli un file…</button>
+      <input type="file" id="imp-file" accept=".txt,.csv,.tsv,.json,.md,.pdf,.dek,.dec,text/*,application/pdf,application/json" hidden>
+      <span class="nota" id="imp-nomefile">Testo, CSV o PDF. Puoi anche trascinarlo qui.</span>
+    </div>
+    <p class="esito" id="imp-esito" role="status"></p>
+    <div class="riga-bottoni">
+      <button class="btn" data-azione="chiudi">Annulla</button>
+      <button class="btn btn-oro" id="btn-importa-leggi" data-azione="importa-leggi">Leggi la lista</button>
+    </div>
+  </div>
+  <div id="imp-passo2" hidden>
+    <div id="imp-anteprima"></div>
+    <label class="etichetta-campo" for="imp-nome">Nome del mazzo</label>
+    <input class="campo" id="imp-nome" type="text" value="Mazzo importato" maxlength="60">
+    <div class="riga-bottoni">
+      <button class="btn" data-azione="importa-indietro">Indietro</button>
+      <button class="btn" id="btn-imp-aggiungi" data-azione="importa-aggiungi">Aggiungi al mazzo attuale</button>
+      <button class="btn btn-oro" data-azione="importa-crea">Crea un nuovo mazzo</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="dlg" id="dlg-esporta">
+  <button class="chiudi" data-azione="chiudi" aria-label="Chiudi">×</button>
+  <h2 class="titolo-sezione">Esporta il mazzo</h2>
+  <p class="aiuto" id="esp-nome"></p>
+  <div class="opzioni">
+    <button class="opzione" data-azione="esp-copia"><b>Copia la lista</b><span>Per incollarla in Arena, Moxfield o in un messaggio.</span></button>
+    <button class="opzione" data-azione="esp-file"><b>Scarica come file</b><span>Un file di testo (.txt) con tutte le carte.</span></button>
+    <button class="opzione" data-azione="esp-link"><b>Copia il link</b><span>Chi lo apre vede il mazzo e lo aggiunge ai suoi.</span></button>
+    <button class="opzione" id="esp-condividi" data-azione="esp-condividi" hidden><b>Condividi…</b><span>Mandalo con WhatsApp o altre app.</span></button>
+    <button class="opzione" data-azione="esp-backup"><b>Salva tutti i miei mazzi</b><span>Un file di sicurezza, per non perderli se cambi telefono. Per rimetterli usa Importa.</span></button>
   </div>
 </dialog>
 
@@ -127,7 +167,8 @@
 
 <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
 
-<script src="js/scryfall.js?v=6"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/scryfall.js?v=10"></script>
+<script src="js/lista.js?v=10"></script>
+<script src="js/app.js?v=10"></script>
 </body>
 </html>

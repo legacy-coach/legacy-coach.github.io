@@ -18,9 +18,21 @@ const Scryfall = (() => {
     return p;
   }
 
-  async function richiesta(url, opzioni) {
-    const r = await limita(() => fetch(url, opzioni));
+  const attendi = ms => new Promise(r => setTimeout(r, ms));
+
+  /* Se Scryfall dice "troppe richieste" (il browser lo vede come errore di rete) o ha un problema, si riprova. */
+  async function richiesta(url, opzioni, tentativo = 0) {
+    let r;
+    try {
+      r = await limita(() => fetch(url, opzioni));
+    } catch (e) {
+      if (tentativo < 3) { await attendi(1500 * (tentativo + 1)); return richiesta(url, opzioni, tentativo + 1); }
+      throw e;
+    }
     if (r.status === 404) return null;
+    if (r.status === 429 || r.status >= 500) {
+      if (tentativo < 3) { await attendi(1500 * (tentativo + 1)); return richiesta(url, opzioni, tentativo + 1); }
+    }
     if (!r.ok) throw new Error('Scryfall ha risposto ' + r.status);
     return r.json();
   }
@@ -58,6 +70,19 @@ const Scryfall = (() => {
     return { carte: j.data.map(riduci), prossima: j.has_more ? j.next_page : null, totale: j.total_cards || j.data.length };
   }
 
+  /* Nome scritto male ("swords to plowshare", senza virgole...): Scryfall prova a indovinare. null se non e' chiaro. */
+  async function fuzzy(nome) {
+    const j = await richiesta(`${BASE}/cards/named?fuzzy=${encodeURIComponent(nome)}`, { headers: { Accept: 'application/json' } });
+    return j && j.object === 'card' ? riduci(j) : null;
+  }
+
+  /* Nome stampato in italiano ("Fulmine"): ritorna il nome inglese della carta, o null. */
+  async function italiano(nome) {
+    const q = `lang:it !"${nome.replace(/["\\]/g, '')}"`;
+    const j = await richiesta(`${BASE}/cards/search?q=${encodeURIComponent(q)}&unique=cards`, { headers: { Accept: 'application/json' } });
+    return j && j.data && j.data[0] ? j.data[0].name : null;
+  }
+
   /* identificatori: [{set, collector_number}] oppure [{name}] (al massimo 75 alla volta) */
   async function collezione(identificatori) {
     const carte = [];
@@ -75,5 +100,5 @@ const Scryfall = (() => {
     return { carte, nonTrovate };
   }
 
-  return { cerca, collezione, riduci };
+  return { cerca, collezione, fuzzy, italiano, riduci };
 })();

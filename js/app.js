@@ -339,77 +339,19 @@
     box.innerHTML = riga('Nel mazzo', 0) + riga('Nel sideboard', 1);
   }
 
-  /* ---------- Liste: lettura e scrittura ---------- */
-  const INTESTAZIONI_SIDE = /^(sideboard|side|sb)\s*:?$/i;
-  const INTESTAZIONI_MAIN = /^(deck|main|mainboard|main deck)\s*:?$/i;
-  const INTESTAZIONI_FINE = /^(maybeboard|considering|tokens?)\s*:?$/i;
-
-  function leggiLista(testo) {
-    const voci = [];
-    let side = false, esplicito = false, haMain = false, fine = false;
-    for (let riga of testo.split(/\r?\n/)) {
-      riga = riga.trim();
-      if (fine) break;
-      if (!riga) { if (haMain && !esplicito && !side) side = true; continue; }
-      if (riga.startsWith('#') || riga.startsWith('//')) continue;
-      if (INTESTAZIONI_SIDE.test(riga)) { side = true; esplicito = true; continue; }
-      if (INTESTAZIONI_MAIN.test(riga)) { side = false; esplicito = true; continue; }
-      if (INTESTAZIONI_FINE.test(riga)) { fine = true; continue; }
-      let s = side;
-      if (/^SB:\s*/i.test(riga)) { s = true; riga = riga.replace(/^SB:\s*/i, ''); }
-      const m = riga.match(/^(\d+)\s*x?\s+(.+)$/);
-      if (!m) continue;
-      let nome = m[2].replace(/\s+\*[A-Za-z]+\*\s*$/, '').trim(), set = null, num = null;
-      const m2 = nome.match(/^(.*?)\s+\(([A-Za-z0-9]{2,6})\)\s*([^\s]+)?$/);
-      if (m2) { nome = m2[1].trim(); set = m2[2].toLowerCase(); num = m2[3] || null; }
-      voci.push({ q: parseInt(m[1], 10), nome, set, num, side: s });
-      if (!s) haMain = true;
-    }
-    return voci;
-  }
-
-  const chiaveSet = c => `${c.set}/${c.numero}`.toLowerCase();
-  const chiaveNome = n => n.toLowerCase();
-  const nomiCarta = c => [c.nome, c.nome.split(' // ')[0]].map(chiaveNome);
-
-  /* Trova le carte di una lista: prima tra quelle gia' note, poi su Scryfall */
-  async function risolvi(voci, conosciute) {
-    const indice = new Map();
-    const aggiungi = c => { indice.set(chiaveSet(c), c); nomiCarta(c).forEach(n => { if (!indice.has('n:' + n)) indice.set('n:' + n, c); }); };
-    Object.values(S.carte).forEach(aggiungi);
-    visti.forEach(aggiungi);
-    (conosciute || []).forEach(aggiungi);
-    const trova = v => (v.set && v.num && indice.get(`${v.set}/${v.num}`.toLowerCase())) || indice.get('n:' + chiaveNome(v.nome));
-
-    const mancano = voci.filter(v => !trova(v));
-    if (mancano.length) {
-      const visto = new Set(), ids = [];
-      mancano.forEach(v => {
-        const k = v.set && v.num ? `${v.set}/${v.num}` : 'n:' + chiaveNome(v.nome);
-        if (visto.has(k)) return; visto.add(k);
-        ids.push(v.set && v.num ? { set: v.set, collector_number: v.num } : { name: v.nome.split(' // ')[0] });
-      });
-      const r1 = await Scryfall.collezione(ids);
-      r1.carte.forEach(aggiungi);
-      const riprova = voci.filter(v => !trova(v));
-      if (riprova.length) {
-        const nomi = [...new Set(riprova.map(v => chiaveNome(v.nome)))].map(n => ({ name: riprova.find(v => chiaveNome(v.nome) === n).nome.split(' // ')[0] }));
-        const r2 = await Scryfall.collezione(nomi);
-        r2.carte.forEach(aggiungi);
-      }
-    }
-    const trovate = [], nonTrovate = [];
-    voci.forEach(v => { const c = trova(v); if (c) trovate.push({ voce: v, c }); else nonTrovate.push(v.nome); });
-    return { trovate, nonTrovate: [...new Set(nonTrovate)] };
-  }
-
-  function creaMazzo(nome, trovate) {
-    const m = { id: nuovoId(), nome, carte: [] };
-    trovate.forEach(({ voce, c }) => {
-      S.carte[c.id] = c;
-      const e = entry(m, c.id, voce.side);
-      if (e) e.q += voce.q; else m.carte.push({ id: c.id, q: voce.q, side: !!voce.side });
+  /* ---------- Creazione dei mazzi e testo della lista ---------- */
+  /* items: [{ card, q, side }] */
+  function mettiNelMazzo(m, items) {
+    items.forEach(({ card, q, side }) => {
+      S.carte[card.id] = card;
+      const e = entry(m, card.id, side);
+      if (e) e.q += q; else m.carte.push({ id: card.id, q, side: !!side });
     });
+  }
+
+  function creaMazzo(nome, items) {
+    const m = { id: nuovoId(), nome, carte: [] };
+    mettiNelMazzo(m, items);
     S.mazzi.push(m);
     S.attivo = m.id;
     salvaTutto();
@@ -418,8 +360,206 @@
 
   function testoLista(m) {
     const f = (r) => r.map(x => `${x.q} ${x.c.nome} (${x.c.set.toUpperCase()}) ${x.c.numero}`).join('\n');
-    const main = righe(m, false).sort(ordina), side = righe(m, true).sort(ordina);
+    const perTipo = (a, b) => (GRUPPI.indexOf(categoria(a.c)) - GRUPPI.indexOf(categoria(b.c))) || ordina(a, b);
+    const main = righe(m, false).sort(perTipo), side = righe(m, true).sort(perTipo);
     return f(main) + (side.length ? '\n\nSideboard\n' + f(side) : '');
+  }
+
+  /* ---------- Importazione "a tutto" ---------- */
+  const imp = { trovate: [], sconosciute: [], nomeFile: '' };
+
+  function mostraPasso(n) { $('#imp-passo1').hidden = n !== 1; $('#imp-passo2').hidden = n !== 2; }
+
+  function apriImporta() {
+    $('#imp-esito').textContent = '';
+    $('#imp-nomefile').textContent = 'Testo, CSV o PDF. Puoi anche trascinarlo qui.';
+    imp.nomeFile = '';
+    $('#btn-imp-aggiungi').hidden = !mazzoAttivo();
+    mostraPasso(1);
+    $('#dlg-importa').showModal();
+  }
+
+  function leggiBackup(testo) {
+    const t = testo.trim();
+    if (t[0] !== '{') return null;
+    try { const j = JSON.parse(t); return j && j.app === 'legacy-coach' && Array.isArray(j.mazzi) ? j : null; } catch (e) { return null; }
+  }
+
+  /* Una carta presa da un file va controllata: niente indirizzi strani nelle immagini e nei link */
+  function cartaValida(c) {
+    const img = u => typeof u === 'string' && /^https:\/\/cards\.scryfall\.io\//.test(u);
+    return c && typeof c === 'object' && typeof c.id === 'string' && typeof c.nome === 'string' && typeof c.tipo === 'string' &&
+      Array.isArray(c.immagini) && c.immagini.length && c.immagini.every(i => i && img(i.normale) && img(i.piccola)) &&
+      typeof c.set === 'string' && typeof c.numero === 'string' &&
+      typeof c.scryfall === 'string' && /^https:\/\/scryfall\.com\//.test(c.scryfall);
+  }
+
+  async function ripristinaBackup(bk) {
+    const ok = await chiedi({ titolo: 'Ripristinare i mazzi?', testo: `Nel file ci sono ${bk.mazzi.length} mazzi. Li aggiungo a quelli che hai già: non cancello niente.`, ok: 'Ripristina' });
+    if (!ok) return;
+    const carte = {};
+    Object.entries(bk.carte || {}).forEach(([id, c]) => {
+      if (!cartaValida(c)) return;
+      carte[id] = {
+        id: c.id, nome: c.nome, set: c.set, numero: c.numero, costo: String(c.costo || ''), cmc: +c.cmc || 0, tipo: c.tipo,
+        testo: String(c.testo || ''), colori: [], identita: [], produce: [], legacy: String(c.legacy || '?'),
+        immagini: c.immagini.map(i => ({ piccola: i.piccola, normale: i.normale })), scryfall: c.scryfall
+      };
+    });
+    let n = 0;
+    bk.mazzi.forEach(m => {
+      const voci = (Array.isArray(m.carte) ? m.carte : []).filter(e => e && carte[e.id] && e.q > 0).map(e => ({ card: carte[e.id], q: Math.min(99, e.q | 0), side: !!e.side }));
+      if (!voci.length) return;
+      creaMazzo(String(m.nome || 'Mazzo').slice(0, 60), voci); n++;
+    });
+    $('#dlg-importa').close();
+    rendiMazzo(); aggiornaContatori(); vai('mazzo');
+    avviso(n ? `Ripristinati ${n} mazzi.` : 'Nel file non ho trovato mazzi utilizzabili.');
+  }
+
+  async function importaLeggi() {
+    const esito = $('#imp-esito'), btn = $('#btn-importa-leggi');
+    const testo = $('#imp-testo').value;
+    if (!testo.trim()) { esito.textContent = 'Incolla una lista oppure scegli un file.'; return; }
+    const bk = leggiBackup(testo);
+    if (bk) { ripristinaBackup(bk); return; }
+    const { voci, primaRiga, titolo } = Lista.leggi(testo);
+    if (!voci.length) { esito.textContent = 'Non ho trovato nessuna carta in questo testo.'; return; }
+    btn.disabled = true;
+    try {
+      const noti = [...Object.values(S.carte), ...visti.values()];
+      const r = await Lista.risolvi(voci, { note: noti, progresso: t => { esito.textContent = t; } });
+      if (!r.trovate.length) { esito.textContent = 'Non ho riconosciuto nessuna carta. Controlla di aver incollato i nomi delle carte.'; return; }
+      imp.trovate = r.trovate; imp.sconosciute = r.sconosciute;
+      let nome = titolo || '';
+      if (!nome && primaRiga && r.sconosciute.includes(primaRiga) && primaRiga.length <= 50) nome = primaRiga;
+      if (!nome) nome = imp.nomeFile || 'Mazzo importato';
+      $('#imp-nome').value = nome.slice(0, 60);
+      disegnaAnteprima();
+      esito.textContent = '';
+      mostraPasso(2);
+    } catch (e) { esito.textContent = 'Non riesco a collegarmi a Scryfall. Controlla la connessione e riprova.'; }
+    finally { btn.disabled = false; }
+  }
+
+  function disegnaAnteprima() {
+    imp.trovate.forEach((x, i) => { x.k = i; });
+    const n = l => l.reduce((t, x) => t + x.q, 0);
+    const main = imp.trovate.filter(x => !x.side), side = imp.trovate.filter(x => x.side);
+    const sezione = lista => GRUPPI.map(g => {
+      const r = lista.filter(x => categoria(x.card) === g).sort((a, b) => (a.card.cmc - b.card.cmc) || a.card.nome.localeCompare(b.card.nome));
+      return r.length ? `<h4 class="sotto">${g} <span>${n(r)}</span></h4><div class="pillole">${r.map(x => `<button class="pillola" data-azione="sposta" data-k="${x.k}" title="Tocca per spostare tra mazzo e sideboard"><b>${x.q}</b> ${esc(x.card.nome)}</button>`).join('')}</div>` : '';
+    }).join('');
+    let h = `<p class="riassunto">Ho riconosciuto <b>${n(main)}</b> carte nel mazzo${side.length ? ` e <b>${n(side)}</b> nel sideboard` : ''}.</p>`;
+    if (n(main) && n(main) < 60) h += `<p class="avviso-lieve">Nel mazzo ci sono ${n(main)} carte: in Legacy ne servono almeno 60. Puoi completarlo dopo.</p>`;
+    h += `<h3 class="titolo-gruppo piccolo">Mazzo</h3>${sezione(main) || '<p class="nota">Nessuna carta.</p>'}`;
+    if (side.length) h += `<h3 class="titolo-gruppo piccolo">Sideboard</h3>${sezione(side)}`;
+    h += '<p class="nota">Se una carta è nel posto sbagliato, toccala: passa dal mazzo al sideboard e viceversa.</p>';
+    if (imp.sconosciute.length) {
+      h += `<details class="sconosciute"${imp.sconosciute.length <= 5 ? ' open' : ''}><summary>${imp.sconosciute.length} ${imp.sconosciute.length === 1 ? 'riga non capita' : 'righe non capite'} (lasciate fuori)</summary><ul>${imp.sconosciute.map(r => `<li>${esc(r)}</li>`).join('')}</ul></details>`;
+    }
+    $('#imp-anteprima').innerHTML = h;
+  }
+
+  function creaDaImport(aggiungi) {
+    const items = imp.trovate.map(x => ({ card: x.card, q: x.q, side: x.side }));
+    if (!items.length) return;
+    if (aggiungi) {
+      const m = mazzoAttivo();
+      if (!m) return;
+      mettiNelMazzo(m, items);
+      salvaTutto();
+    } else {
+      creaMazzo($('#imp-nome').value.trim() || 'Mazzo importato', items);
+    }
+    $('#dlg-importa').close();
+    $('#imp-testo').value = '';
+    rendiMazzo(); aggiornaContatori(); vai('mazzo');
+    const fuori = imp.sconosciute.length;
+    avviso((aggiungi ? 'Carte aggiunte al mazzo.' : 'Mazzo creato.') + (fuori ? ` Righe lasciate fuori: ${fuori}.` : ''));
+  }
+
+  async function leggiFile(file) {
+    if (!file) return;
+    const info = $('#imp-nomefile');
+    info.textContent = `Leggo “${file.name}”…`;
+    try {
+      $('#imp-testo').value = await Lista.daFile(file);
+      imp.nomeFile = file.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ');
+      info.textContent = `“${file.name}” caricato. Premi “Leggi la lista”.`;
+      $('#imp-esito').textContent = '';
+    } catch (e) { info.textContent = 'Non riesco a leggere questo file.'; }
+  }
+
+  /* ---------- Esportazione e condivisione ---------- */
+  function nomeFile(m, ext) { return (m.nome.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '') || 'mazzo') + ext; }
+
+  function scarica(nomeF, contenuto, tipo) {
+    const u = URL.createObjectURL(new Blob([contenuto], { type: tipo }));
+    const a = document.createElement('a');
+    a.href = u; a.download = nomeF;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 3000);
+  }
+
+  async function copiaTesto(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* si prova il metodo vecchio */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* Link con dentro il mazzo: #d=Nome~4_ulg_14,3_dka_24~2_sos_15   (mazzo ~ sideboard) */
+  function linkMazzo(m) {
+    const f = side => m.carte.filter(e => !!e.side === side && dati(e.id)).map(e => { const c = dati(e.id); return `${e.q}_${c.set}_${encodeURIComponent(c.numero)}`; }).join(',');
+    return location.origin + location.pathname + '#d=' + encodeURIComponent(m.nome) + '~' + f(false) + '~' + f(true);
+  }
+
+  async function controllaLink() {
+    const h = location.hash;
+    if (!h.startsWith('#d=')) return;
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const [n, a, b] = h.slice(3).split('~');
+      const nome = decodeURIComponent(n || '').slice(0, 60) || 'Mazzo condiviso';
+      const voci = [];
+      [[a, false], [b, true]].forEach(([lista, side]) => (lista || '').split(',').filter(Boolean).forEach(x => {
+        const [q, set, num] = x.split('_');
+        if (+q > 0 && set && num) voci.push({ grezza: '', side, varianti: [[{ q: Math.min(99, +q), nome: '', set: set.toLowerCase(), num: decodeURIComponent(num) }]] });
+      }));
+      if (!voci.length) return;
+      const r = await Lista.risolvi(voci, { note: [...Object.values(S.carte), ...visti.values()] });
+      if (!r.trovate.length) { avviso('Il link non contiene carte che riesco a trovare.'); return; }
+      const tot = r.trovate.reduce((t, x) => t + x.q, 0);
+      const ok = await chiedi({ titolo: 'Mazzo condiviso', testo: `“${nome}”, ${tot} carte. Lo aggiungo ai tuoi mazzi?`, ok: 'Aggiungi' });
+      if (!ok) return;
+      creaMazzo(nome, r.trovate);
+      rendiMazzo(); aggiornaContatori(); vai('mazzo');
+    } catch (e) { avviso('Non sono riuscito a leggere il link del mazzo.'); }
+  }
+
+  /* ---------- Installazione come app ---------- */
+  let promptInstalla = null;
+  const inApp = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const bannerChiuso = () => { try { return localStorage.getItem('lc.banner') === '1'; } catch (e) { return false; } };
+
+  function iniziaInstallazione() {
+    if (inApp() || bannerChiuso()) return;
+    window.addEventListener('beforeinstallprompt', ev => {
+      ev.preventDefault();
+      promptInstalla = ev;
+      $('#banner-installa').hidden = false;
+    });
+    window.addEventListener('appinstalled', () => { $('#banner-installa').hidden = true; });
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      $('#banner-testo').textContent = 'Per averla come app: tocca il tasto Condividi del browser, poi “Aggiungi alla schermata Home”.';
+      $('#btn-installa').hidden = true;
+      $('#banner-installa').hidden = false;
+    }
   }
 
   /* ---------- Finestre ---------- */
@@ -498,29 +638,57 @@
       if (!nome) return;
       m.nome = nome; salvaTutto(); rendiMazzo();
     },
-    copia: async () => {
-      const m = mazzoAttivo(); if (!m) return;
-      const t = testoLista(m);
-      try { await navigator.clipboard.writeText(t); avviso('Lista copiata. Puoi incollarla dove vuoi.'); }
-      catch (e) { avviso('Non riesco a copiare da qui.'); }
+    importa: () => apriImporta(),
+    'scegli-file': () => $('#imp-file').click(),
+    'importa-leggi': () => importaLeggi(),
+    'importa-indietro': () => mostraPasso(1),
+    'importa-crea': () => creaDaImport(false),
+    'importa-aggiungi': () => creaDaImport(true),
+    sposta: b => { const x = imp.trovate[+b.dataset.k]; if (x) { x.side = !x.side; disegnaAnteprima(); } },
+    esporta: () => {
+      const m = mazzoAttivo();
+      if (!m) { avviso('Non c\'è nessun mazzo da esportare.'); return; }
+      const n = somma(righe(m, false)), s = somma(righe(m, true));
+      $('#esp-nome').textContent = `“${m.nome}”: ${n} carte nel mazzo e ${s} nel sideboard.`;
+      $('#esp-condividi').hidden = !navigator.share;
+      $('#dlg-esporta').showModal();
     },
-    importa: () => { $('#imp-esito').textContent = ''; $('#dlg-importa').showModal(); },
-    'importa-ok': async () => {
-      const testo = $('#imp-testo').value, nome = $('#imp-nome').value.trim() || 'Mazzo importato';
-      const voci = leggiLista(testo);
-      const esito = $('#imp-esito');
-      if (!voci.length) { esito.textContent = 'Non ho trovato nessuna carta. Scrivi una carta per riga, ad esempio “4 Swords to Plowshares”.'; return; }
-      const btn = $('#btn-importa-ok');
-      btn.disabled = true; esito.textContent = 'Cerco le carte su Scryfall…';
-      try {
-        const { trovate, nonTrovate } = await risolvi(voci);
-        if (!trovate.length) { esito.textContent = 'Non ho riconosciuto nessuna carta. Controlla i nomi (in inglese).'; return; }
-        creaMazzo(nome, trovate);
-        $('#dlg-importa').close(); $('#imp-testo').value = '';
-        rendiMazzo(); aggiornaContatori(); vai('mazzo');
-        avviso(nonTrovate.length ? `Importato. Non ho trovato: ${nonTrovate.join(', ')}` : 'Mazzo importato.');
-      } catch (e) { esito.textContent = 'Non riesco a collegarmi a Scryfall. Riprova tra poco.'; }
-      finally { btn.disabled = false; }
+    'esp-copia': async () => {
+      const m = mazzoAttivo(); if (!m) return;
+      $('#dlg-esporta').close();
+      avviso(await copiaTesto(testoLista(m)) ? 'Lista copiata. Puoi incollarla dove vuoi.' : 'Non riesco a copiare da qui.');
+    },
+    'esp-file': () => {
+      const m = mazzoAttivo(); if (!m) return;
+      scarica(nomeFile(m, '.txt'), testoLista(m) + '\n', 'text/plain;charset=utf-8');
+      $('#dlg-esporta').close();
+      avviso('File scaricato.');
+    },
+    'esp-link': async () => {
+      const m = mazzoAttivo(); if (!m) return;
+      $('#dlg-esporta').close();
+      avviso(await copiaTesto(linkMazzo(m)) ? 'Link copiato. Chi lo apre può aggiungere il mazzo.' : 'Non riesco a copiare da qui.');
+    },
+    'esp-condividi': async () => {
+      const m = mazzoAttivo(); if (!m) return;
+      try { await navigator.share({ title: m.nome, text: `${m.nome} - Legacy Coach`, url: linkMazzo(m) }); $('#dlg-esporta').close(); } catch (e) { /* annullato */ }
+    },
+    'esp-backup': () => {
+      const d = new Date().toISOString().slice(0, 10);
+      scarica(`legacy-coach-mazzi-${d}.json`, JSON.stringify({ app: 'legacy-coach', versione: 1, data: new Date().toISOString(), mazzi: S.mazzi, carte: S.carte }, null, 1), 'application/json');
+      $('#dlg-esporta').close();
+      avviso('File di sicurezza scaricato. Per rimettere i mazzi usa Importa.');
+    },
+    installa: async () => {
+      if (!promptInstalla) return;
+      promptInstalla.prompt();
+      try { await promptInstalla.userChoice; } catch (e) { /* niente */ }
+      promptInstalla = null;
+      $('#banner-installa').hidden = true;
+    },
+    'banner-chiudi': () => {
+      $('#banner-installa').hidden = true;
+      try { localStorage.setItem('lc.banner', '1'); } catch (e) { /* niente */ }
     }
   };
 
@@ -569,20 +737,36 @@
       const [rc, rm] = await Promise.all([fetch('data/carte.json'), fetch('data/mazzi/death-and-taxes.txt')]);
       if (!rc.ok || !rm.ok) throw new Error('file mancanti');
       const carte = Object.values(await rc.json());
-      const voci = leggiLista(await rm.text());
-      const { trovate } = await risolvi(voci, carte);
+      const { voci } = Lista.leggi(await rm.text());
+      const { trovate } = await Lista.risolvi(voci, { note: carte });
       creaMazzo('Death & Taxes 2027', trovate);
     } catch (e) {
       creaMazzo('Il mio primo mazzo', []);
     }
   }
 
+  /* Trascinare un file sulla finestra di importazione */
+  const dlgImp = $('#dlg-importa');
+  dlgImp.addEventListener('dragover', ev => { ev.preventDefault(); dlgImp.classList.add('trascina'); });
+  dlgImp.addEventListener('dragleave', () => dlgImp.classList.remove('trascina'));
+  dlgImp.addEventListener('drop', ev => {
+    ev.preventDefault(); dlgImp.classList.remove('trascina');
+    if (!$('#imp-passo1').hidden && ev.dataTransfer.files[0]) leggiFile(ev.dataTransfer.files[0]);
+  });
+  $('#imp-file').addEventListener('change', ev => { leggiFile(ev.target.files[0]); ev.target.value = ''; });
+
   async function avvia() {
     iniziaChips();
+    iniziaInstallazione();
     if (!S.mazzi.length) await creaEsempio();
     if (!S.mazzi.find(m => m.id === S.attivo)) S.attivo = S.mazzi[0] ? S.mazzi[0].id : null;
     rendiMazzo();
     cercaCarte();
+    controllaLink();
   }
   avvia();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
 })();
