@@ -50,7 +50,7 @@
     if (/search your library for (a|an|up to \w+) (?!basic land)/.test(t) && !/basic land/.test(t.split('search your library')[1] || '')) r.add('cerca');
     if (/add \{|add (one|two|three) mana/.test(t) && !terra) r.add('mana');
     if (/destroy all|each creature|all creatures/.test(t) && /(destroy|damage|exile)/.test(t)) r.add('sweeper');
-    if (/graveyard/.test(t) && /(exile|can't|cannot|instead)/.test(t)) r.add('hate-cimitero');
+    if (!/shuffle/.test(t) && (/exile (all|target|each|any number of|up to \w+ target)[^.]*graveyard|exile [^.]*from (a |each |their |all )?graveyards?|cards? in graveyards|from graveyards? (can't|cannot)|would be put into a graveyard[^.]*instead|can't (cast|activate)[^.]*from (a )?graveyard/.test(t))) r.add('hate-cimitero');
     if (/(spells|abilities).*cost \{?\d\}? more|cost \{?\d\}? more to (cast|activate)|would cost less than/.test(t)) r.add('tassa');
     if (tipo.includes('creature') || tipo.includes('planeswalker') || (tipo.includes('equipment') && /(\+\d|living weapon|create)/.test(t))) r.add('minaccia');
     if ((c.cmc || 0) <= 2 && !r.has('terra')) r.add('veloce');
@@ -154,6 +154,7 @@
         if (!veloci || !inter) righe.push('Il tempo vive di creatura economica piu\' interazione: qui ne manca una delle due.');
       }
     }
+    let adj = 0;
     const Bv = controId && ARCH ? ARCH.mazzi[controId] : null;
     if (Bv) {
       const hate = conta(r => r.has('hate-cimitero')), tass = conta(r => r.has('tassa')), rim = conta(r => r.has('rimozione'));
@@ -162,11 +163,16 @@
       if (Bv.velocita === 3 && !veloci && !inter) righe.push(`${Bv.nome} e' molto veloce: questa mano e' lenta, rischiosa.`);
       if ((Bv.tipo === 'aggro' || Bv.tipo === 'tempo') && !rim) righe.push(`${Bv.nome} gioca creature e qui non hai rimozioni.`);
       if (Bv.blu) righe.push(`${Bv.nome} ha contromagie: le carte costose sono rischiose.`);
-      if (Bv.cimitero && !hate) punti -= .5;
-      if (Bv.combo && !(inter || tass)) punti -= .5;
+      if (Bv.cimitero) adj += hate ? .5 : -.25;
+      if (Bv.combo) adj += (inter || tass) ? .5 : (Bv.velocita === 3 ? -.75 : -.5);
+      if (Bv.velocita === 3 && !veloci && !inter) adj -= .5;
+      if (Bv.tipo === 'aggro' || Bv.tipo === 'tempo') adj += rim ? .25 : -.25;
     }
     const livello = punti >= 2.5 ? 'buona' : punti >= 1.5 ? 'media' : 'debole';
-    return { righe, chiave, livello, punti };
+    adj += livello === 'buona' ? .5 : (livello === 'debole' ? -.5 : 0);
+    adj += Math.min(.5, chiave.length * .25);
+    adj = Math.max(-1, Math.min(1, adj));
+    return { righe, chiave, livello, punti, adj };
   }
 
   /* ---------- Disegno ---------- */

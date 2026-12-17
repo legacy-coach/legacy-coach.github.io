@@ -119,7 +119,7 @@
         </div>
       </div>
       <div class="cornice blocco" id="blocco-prova"></div>
-      <p class="nota nota-limite">Come sono fatti i giudizi. <b>Terre e mana:</b> la tabella generale viene da ${r.prove.toLocaleString('it-IT')} partite simulate con carte a caso. <b>Tieni o mulligan:</b> per la mano che peschi rifaccio 4.000 partite partendo proprio da quelle carte (costo, colori, terre che danno 2 mana come Ancient Tomb, artefatti che producono mana) e le confronto con un mulligan. <b>Giudizio sulle carte</b> (buone, nella media, deboli): lo ricavo dal testo delle carte (rimozioni, contromagie, minacce, giocate veloci…) e dai pezzi chiave del tuo mazzo, con regole semplici. Non simulo come si gioca davvero la partita, quindi le interazioni particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire. Usali come base e poi ragiona sulla mano che hai.</p>`;
+      <p class="nota nota-limite">Come ragiona il giudizio: prima guarda terre e costo delle carte (con migliaia di partite provate al computer), poi legge cosa fa ogni carta e cosa gioca l'avversario che scegli. Non gioca davvero la partita, quindi le interazioni molto particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire: usalo come base e ragiona sulla mano che hai.</p>`;
     disegnaProva();
   }
 
@@ -190,28 +190,36 @@
         g = Object.assign({}, g, { esito, mana: v.mana, rif: v.rif, specifica: v });
       }
       const col = colorePossibile(tenute);
+      const kk = tenute.filter(c => c.terra).length;
+      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario()) : null;
+      const peso = { si: 2, forse: 1, no: 0 };
+      const base = g ? g.esito : 'forse';
+      let finale = base;
+      if (g) {
+        const punteggio = peso[base] + (q ? q.adj : 0);
+        finale = punteggio >= 1.5 ? 'si' : (punteggio >= 0.5 ? 'forse' : 'no');
+        if (kk === 0) finale = 'no';
+        else if (base === 'no' && (kk <= 1 || kk >= 6) && finale === 'si') finale = 'forse';
+      }
+      const profilo = Meta.avversario() && Meta.profilo(Meta.avversario());
+      const titoli = { si: ['b-si', 'Tieni'], forse: ['b-forse', 'Dipende'], no: ['b-no', 'Mulligan'] }[finale];
       const lista = [];
       if (g) {
-        const k = g.k;
-        if (g.esito === 'si') lista.push(`<b class="ok">Tieni.</b> ${k} ${k === 1 ? 'terra' : 'terre'}${g.mana != null ? `: in media ${nm(g.mana)} mana spesi entro il turno 4 (con un mulligan ${nm(g.rif)})` : ''}.`);
-        else if (g.esito === 'forse') lista.push(`<b class="medio">Dipende.</b> ${k} ${k === 1 ? 'terra' : 'terre'}: sviluppo simile a un mulligan (${nm(g.mana)} contro ${nm(g.rif)} mana entro il turno 4). Guarda le carte: tieni se hai giocate economiche.`);
-        else lista.push(`<b class="no">Mulligan.</b> ${k} ${k === 1 ? 'terra' : 'terre'}${g.mana != null ? `: in media ${nm(g.mana)} mana spesi entro il turno 4, contro ${nm(g.rif)} con un mulligan` : ''}.`);
-        if (g.specifica) lista.push(`Provando proprio questa mano ${g.specifica.prove.toLocaleString('it-IT')} volte: giochi qualcosa entro il turno 2 nel ${pc(g.specifica.p2)} dei casi e hai la terza terra al turno 3 nel ${pc(g.specifica.t3)}.`);
+        const sviluppo = { si: 'Con queste terre e queste carte sviluppi meglio di un mulligan.', forse: 'Con queste terre e queste carte sviluppi circa come un mulligan.', no: 'Con queste terre e queste carte sviluppi peggio di un mulligan.' }[base];
+        lista.push(`${kk} ${kk === 1 ? 'terra' : 'terre'}. ${sviluppo}`);
         if (g.motivo && !g.specifica) lista.push(g.motivo);
       }
       if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
-      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario()) : null;
       if (q) {
-        const et = { buona: ['ok', 'Carte buone'], media: ['medio', 'Carte nella media'], debole: ['no', 'Carte deboli'] }[q.livello];
-        lista.push(`<b class="${et[0]}">${et[1]}.</b> ${q.righe.join(' ')}`);
+        lista.push(q.righe.join(' '));
         q.chiave.filter(k => !RUOLI[k.n]).slice(0, 3).forEach(k => lista.push(k.t));
-        if (g && g.esito === 'si' && q.livello === 'debole') lista.push('I numeri delle terre vanno bene ma le carte sono deboli: pensa se un mulligan ti da\' una mano migliore.');
-        if (g && g.esito === 'no' && q.livello === 'buona' && g.k >= 2) lista.push('Le carte sono buone, ma con queste terre il numero dice mulligan: decidi tu se rischiare.');
+        if (base === 'si' && finale !== 'si') lista.push('Le terre vanno bene, ma contro questo avversario le carte non bastano: un mulligan potrebbe darti una mano migliore.');
+        if (base === 'no' && finale !== 'no') lista.push('Le terre sono poche o troppe, ma le carte sono forti: e\' un rischio che puoi decidere di correre.');
       }
       lista.push(...consigliCarte(tenute, g));
       const eco = tenute.filter(c => !c.terra && c.tot <= 2).length;
       if (tenute.length >= 6 && tenute.filter(c => !c.terra).length && !eco) lista.push('Nessuna carta che costa 2 o meno: la mano parte lenta.');
-      verdetto = `<div class="verdetto">${lista.map(x => `<p>${x}</p>`).join('')}</div>`;
+      verdetto = `<div class="verdetto"><div class="verdetto-testa"><span class="badge grande ${titoli[0]}">${titoli[1]}</span><b>${profilo ? 'contro ' + esc(profilo.nome) : 'questa mano'}</b></div>${lista.map(x => `<p>${x}</p>`).join('')}</div>`;
     }
     const sceltaAvv = (window.Meta && Meta.pronto()) ? `<p class="etichetta-gruppo">Contro chi giochi? (facoltativo)</p>${Meta.tendina('mano', Meta.avversario(), true)}` : '';
     box.innerHTML = `<h3>Prova una mano</h3>${sceltaAvv}

@@ -492,7 +492,8 @@ html[data-theme="light"] .scontro { background: rgba(255, 255, 255, .5); }
 .etichetta-fondo { position: absolute; left: 50%; bottom: .4rem; transform: translateX(-50%); padding: .1rem .5rem; border-radius: 999px; background: #000c; color: #fff; font-size: .75rem; white-space: nowrap; }
 .verdetto { padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: .8rem; background: rgba(0, 0, 0, .18); }
 html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
-.verdetto p { margin: .25rem 0; }
+.verdetto p { margin: .35rem 0; }
+.verdetto-testa { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: .3rem; font-size: 1.1rem; }
 
 /* ==========================================================================
    2) DESKTOP (stile predefinito, da 1050px in su: nessuna @media)
