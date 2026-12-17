@@ -114,19 +114,21 @@ html[data-theme="light"] .sfondo {
 .ok { color: var(--ok); }
 .no { color: var(--no); }
 
+/* Angoli dorati: disegnati DENTRO lo sfondo del riquadro (non come pezzi separati), cosi' non si staccano mai quando la pagina cambia altezza */
 .cornice {
+  --angolo-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 20V17A16 16 0 0 1 17 1H20' fill='none' stroke='%23d9b25a' stroke-width='2'/%3E%3C/svg%3E");
+  --angolo-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M19 0V3A16 16 0 0 1 3 19H0' fill='none' stroke='%23d9b25a' stroke-width='2'/%3E%3C/svg%3E");
   position: relative;
-  background: var(--pannello);
+  background: var(--angolo-a) left top / 1.1rem 1.1rem no-repeat, var(--angolo-b) right bottom / 1.1rem 1.1rem no-repeat, var(--pannello);
+  background-origin: border-box;
   border: 1px solid var(--linea);
   border-radius: .9rem;
   box-shadow: var(--ombra);
 }
-.cornice::before, .cornice::after {
-  content: ""; position: absolute; width: 1.1rem; height: 1.1rem;
-  border: 2px solid var(--oro); pointer-events: none;
+html[data-theme="light"] .cornice {
+  --angolo-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M1 20V17A16 16 0 0 1 17 1H20' fill='none' stroke='%238a6212' stroke-width='2'/%3E%3C/svg%3E");
+  --angolo-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M19 0V3A16 16 0 0 1 3 19H0' fill='none' stroke='%238a6212' stroke-width='2'/%3E%3C/svg%3E");
 }
-.cornice::before { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: .9rem; }
-.cornice::after { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: .9rem; }
 
 /* Pulsanti */
 .btn, .btn-mini, .btn-icona {
