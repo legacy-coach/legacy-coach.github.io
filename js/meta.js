@@ -10,7 +10,7 @@
   const CLASSE = { F: 'b-si', E: 'b-forse', S: 'b-no' };
   const DA_ESITO = { favorevole: 'F', equilibrato: 'E', sfavorevole: 'S' };
   let META = null, ARCH = null, errore = false;
-  const stato = { mio: null, contro: null };
+  const stato = { contro: null };
 
   async function carica() {
     if (META && ARCH) return true;
@@ -34,19 +34,7 @@
     });
     return migliore;
   }
-  const chiaveSalvata = m => 'lc.mio.' + (m ? m.id : 'x');
-  function mioMazzo() {
-    const m = LC.mazzo();
-    if (!ARCH || !m) return null;
-    let s = null;
-    try { s = localStorage.getItem(chiaveSalvata(m)); } catch (e) { /* senza memoria va bene lo stesso */ }
-    if (s && ARCH.mazzi[s]) return s;
-    return riconosci(m);
-  }
-  function scegliMio(id) {
-    const m = LC.mazzo();
-    try { if (m) localStorage.setItem(chiaveSalvata(m), id); } catch (e) { /* ok */ }
-  }
+  const mioMazzo = () => riconosci(LC.mazzo());
 
   /* ---------- Cosa fa una carta (letto dal testo di Scryfall) ---------- */
   function ruoliCarta(c) {
@@ -72,6 +60,7 @@
 
   /* ---------- Rapporto fra due mazzi (dal punto di vista del primo) ---------- */
   function rapporto(a, b) {
+    if (!a) return null;
     if (a === b) return 'E';
     const t = ARCH.rapporti;
     if (t[a] && t[a][b]) return t[a][b];
@@ -91,7 +80,8 @@
   }
 
   function costruisci(a, b) {
-    const A = ARCH.mazzi[a], B = ARCH.mazzi[b];
+    const A = a ? ARCH.mazzi[a] : { nome: 'Il tuo mazzo', tipo: 'altro', velocita: 2 };
+    const B = ARCH.mazzi[b];
     const esito = rapporto(a, b);
     const sc = scontroScritto(a, b);
     if (sc) {
@@ -100,7 +90,8 @@
         nota: sc.verificare || '', fonte: f, scritto: true };
     }
     const perche = [], cerca = [], mulligan = [];
-    perche.push({ F: 'Sulla carta parti avanti: il tuo piano funziona meglio del loro.', E: 'Sulla carta e\' equilibrata: decidono le mani iniziali e come giochi.', S: 'Sulla carta parti indietro: serve giocare senza errori e usare bene il sideboard.' }[esito]);
+    if (esito) perche.push({ F: 'Sulla carta parti avanti: il tuo piano funziona meglio del loro.', E: 'Sulla carta e\' equilibrata: decidono le mani iniziali e come giochi.', S: 'Sulla carta parti indietro: serve giocare senza errori e usare bene il sideboard.' }[esito]);
+    else perche.push('Non riconosco il tuo mazzo fra quelli del meta: niente stima, ma ti dico cosa sapere dell\'avversario.');
     if (A.velocita > B.velocita) perche.push(`Sei piu' veloce di ${B.nome}: cerca di chiudere prima che si organizzi.`);
     else if (A.velocita < B.velocita) perche.push(`${B.nome} e' piu' veloce di te: servono giocate presto e interazione per rallentarlo.`);
     if (B.combo) perche.push(`${B.nome} e' una combo: ${B.piano} Le tue risposte devono arrivare PRIMA del pezzo chiave.`);
@@ -110,13 +101,13 @@
     if (B.tipo === 'prison' || B.tipo === 'controllo') perche.push(`${B.nome} gioca lento: non regalargli tempo.`);
     const chiaveB = B.chiave.filter(k => !/Force of Will|Brainstorm|Daze/.test(k.n)).slice(0, 3).map(k => k.n);
     if (chiaveB.length) cerca.push(`Tieni una risposta per: ${chiaveB.join(', ')}.`);
-    cerca.push({ combo: 'Un pezzo della tua combo e almeno una protezione (contromagia o scarto).', aggro: 'Una creatura economica al turno 1 o 2.', controllo: 'Rimozioni e le terre per giocare i tuoi effetti.', tempo: 'Una creatura economica insieme a una contromagia o uno scarto.', prison: 'Le terre speciali giuste e un modo per rallentare l\'avversario.' }[A.tipo]);
-    mulligan.push({ combo: 'Tieni solo mani con un pezzo della combo o un modo per trovarlo: una mano lenta non basta.', aggro: 'Tieni mani con una giocata al turno 1-2; senza, e\' un mulligan.', controllo: 'Tieni mani con interazione e almeno 3 terre.', tempo: 'Tieni mani con una creatura economica e almeno una interazione.', prison: 'Tieni mani con terre speciali e un modo per sopravvivere ai primi turni.' }[A.tipo]);
+    cerca.push({ combo: 'Un pezzo della tua combo e almeno una protezione (contromagia o scarto).', aggro: 'Una creatura economica al turno 1 o 2.', controllo: 'Rimozioni e le terre per giocare i tuoi effetti.', tempo: 'Una creatura economica insieme a una contromagia o uno scarto.', prison: 'Le terre speciali giuste e un modo per rallentare l\'avversario.', altro: 'Le carte che fanno funzionare il tuo piano e almeno una interazione.' }[A.tipo]);
+    mulligan.push({ combo: 'Tieni solo mani con un pezzo della combo o un modo per trovarlo: una mano lenta non basta.', aggro: 'Tieni mani con una giocata al turno 1-2; senza, e\' un mulligan.', controllo: 'Tieni mani con interazione e almeno 3 terre.', tempo: 'Tieni mani con una creatura economica e almeno una interazione.', prison: 'Tieni mani con terre speciali e un modo per sopravvivere ai primi turni.', altro: 'Tieni mani con le terre giuste e giocate nei primi turni.' }[A.tipo]);
     if (B.velocita === 3) mulligan.push(`${B.nome} e' molto veloce: una mano senza interazione ne' giocate presto e' un rischio.`);
     // Sideboard: letto dalle carte VERE del mazzo dell'utente
     const m = LC.mazzo();
     let entra = [], esce = [];
-    const suo = !!m && riconosci(m) === a;
+    const suo = !!m;
     if (m && suo) {
       const cerchi = [];
       if (B.cimitero) cerchi.push(c => ruoliCarta(c).has('hate-cimitero'));
@@ -126,11 +117,11 @@
       entra = entra.slice(0, 5);
       if (B.velocita === 3 || B.combo) esce = nomiCarte(m.main, c => ruoliCarta(c).has('cara'), 3);
     }
-    return { esito, perche, cerca, mulligan, entra, esce, senzaMazzo: !suo, nota: 'Stima automatica dallo stile dei due mazzi e dal testo delle tue carte: non viene da dati di partite. Da verificare con un giocatore esperto.', fonte: null, scritto: false };
+    return { esito, perche, cerca, mulligan, entra, esce, senzaMazzo: false, nota: 'Stima automatica dallo stile dei due mazzi e dal testo delle tue carte: non viene da dati di partite. Da verificare con un giocatore esperto.', fonte: null, scritto: false };
   }
 
   /* ---------- Qualita' delle carte di una mano (usata da js/mano.js) ---------- */
-  function qualita(mano, archId) {
+  function qualita(mano, archId, controId) {
     const A = archId && ARCH ? ARCH.mazzi[archId] : null;
     const non = mano.filter(c => !c.terra);
     const tag = c => ruoliCarta(c.card);
@@ -163,34 +154,83 @@
         if (!veloci || !inter) righe.push('Il tempo vive di creatura economica piu\' interazione: qui ne manca una delle due.');
       }
     }
+    const Bv = controId && ARCH ? ARCH.mazzi[controId] : null;
+    if (Bv) {
+      const hate = conta(r => r.has('hate-cimitero')), tass = conta(r => r.has('tassa')), rim = conta(r => r.has('rimozione'));
+      if (Bv.cimitero) righe.push(hate ? `Hai una carta contro il cimitero: ottima contro ${Bv.nome}.` : `${Bv.nome} usa il cimitero e qui non hai niente per fermarlo.`);
+      if (Bv.combo) righe.push(inter || tass ? `Hai interazione contro la combo di ${Bv.nome}: bene.` : `Nessuna interazione contro la combo di ${Bv.nome}: devi essere piu' veloce.`);
+      if (Bv.velocita === 3 && !veloci && !inter) righe.push(`${Bv.nome} e' molto veloce: questa mano e' lenta, rischiosa.`);
+      if ((Bv.tipo === 'aggro' || Bv.tipo === 'tempo') && !rim) righe.push(`${Bv.nome} gioca creature e qui non hai rimozioni.`);
+      if (Bv.blu) righe.push(`${Bv.nome} ha contromagie: le carte costose sono rischiose.`);
+      if (Bv.cimitero && !hate) punti -= .5;
+      if (Bv.combo && !(inter || tass)) punti -= .5;
+    }
     const livello = punti >= 2.5 ? 'buona' : punti >= 1.5 ? 'media' : 'debole';
     return { righe, chiave, livello, punti };
   }
 
   /* ---------- Disegno ---------- */
   function fonteNome(id) { return META.fonti.find(x => x.id === id) || null; }
+  const quotaMax = d => Math.max(-1, ...d.quote.map(q => (q.v == null ? -1 : q.v)));
+  function ordine() { return META.mazzi.slice().sort((x, y) => quotaMax(y) - quotaMax(x)); }
+  const quotaTesto = d => { const v = quotaMax(d); return v < 0 ? '' : num(v) + '%'; };
 
   function elencoMeta() {
-    const max = Math.max(...META.mazzi.map(d => Math.max(...d.quote.map(q => q.v))));
-    return META.mazzi.map(d => {
-      const q = d.quote.map(x => `${num(x.v)}%${x.nota ? ' (' + esc(x.nota) + ')' : ''} <span class="fonte-sigla">${esc(fonteNome(x.f).nome.split(' - ')[0])}</span>`).join(' · ');
-      const m0 = Math.max(...d.quote.map(x => x.v));
+    const max = Math.max(...META.mazzi.map(quotaMax));
+    return ordine().map(d => {
+      const q = d.quote.map(x => (x.v == null ? esc(x.nota || '') : `${num(x.v)}%${x.nota ? ' (' + esc(x.nota) + ')' : ''} <span class="fonte-sigla">${esc(fonteNome(x.f).nome.split(' - ')[0])}</span>`)).join(' · ');
+      const m0 = quotaMax(d);
       return `<div class="riga-meta"><div class="meta-testa"><b>${esc(d.nome)}</b></div>
-        <div class="k-barra"><div class="v-forse" style="width:${Math.round(m0 / max * 100)}%"></div></div>
+        <div class="k-barra"><div class="v-forse" style="width:${m0 < 0 ? 0 : Math.round(m0 / max * 100)}%"></div></div>
         <p class="k-motivo">${q}</p><p class="k-motivo">${esc(d.idea)}</p></div>`;
     }).join('');
+  }
+
+  /* Avversario scelto (uguale in "Meta e consigli" e in "Mano di prova") */
+  function avversario() {
+    if (stato.contro && ARCH && ARCH.mazzi[stato.contro]) return stato.contro;
+    try { const s = localStorage.getItem('lc.contro'); if (s && ARCH && ARCH.mazzi[s]) { stato.contro = s; return s; } } catch (e) { /* ok */ }
+    return null;
+  }
+  function scegliAvversario(id) {
+    stato.contro = id || null;
+    try { if (id) localStorage.setItem('lc.contro', id); else localStorage.removeItem('lc.contro'); } catch (e) { /* ok */ }
+    document.dispatchEvent(new CustomEvent('lc:avversario'));
+  }
+
+  /* Tendina (menu a discesa fatto dall'app, non quello del browser) */
+  function tendina(nome, selezionato, conNessuno) {
+    const mio = mioMazzo();
+    const righe = ordine().filter(d => d.id !== mio).map(d => {
+      const e = rapporto(mio, d.id);
+      return `<li role="option" aria-selected="${d.id === selezionato}"><button type="button" data-tendina-scelta="${d.id}">${e ? `<span class="pallino p-${e}" aria-hidden="true"></span>` : ''}<span class="t-nome">${esc(d.nome)}</span><span class="t-quota">${quotaTesto(d)}</span></button></li>`;
+    }).join('');
+    const nessuno = conNessuno ? `<li role="option" aria-selected="${!selezionato}"><button type="button" data-tendina-scelta=""><span class="t-nome">Nessuno in particolare</span></button></li>` : '';
+    const cur = selezionato ? META.mazzi.find(d => d.id === selezionato) : null;
+    const eC = cur ? rapporto(mio, cur.id) : null;
+    return `<div class="tendina" data-tendina="${nome}"><button type="button" class="tendina-bottone" aria-haspopup="listbox" aria-expanded="false">
+      ${eC ? `<span class="pallino p-${eC}" aria-hidden="true"></span>` : ''}<span class="t-nome">${cur ? esc(cur.nome) : (conNessuno ? 'Nessuno in particolare' : 'Scegli un avversario')}</span><span class="t-quota">${cur ? quotaTesto(cur) : ''}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="tendina-lista" role="listbox" hidden>${nessuno}${righe}</ul></div>`;
+  }
+  function chiudiTendine(tranne) {
+    document.querySelectorAll('.tendina').forEach(t => {
+      if (t === tranne) return;
+      const l = t.querySelector('.tendina-lista'); if (l) l.hidden = true;
+      const b = t.querySelector('.tendina-bottone'); if (b) b.setAttribute('aria-expanded', 'false');
+    });
   }
 
   function blocco(titolo, corpo) { return `<div class="scheda-consiglio"><h4>${titolo}</h4>${corpo}</div>`; }
   const punti = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
 
   function dettaglio(a, b) {
-    const s = costruisci(a, b), B = ARCH.mazzi[b], A = ARCH.mazzi[a];
+    const s = costruisci(a, b), B = ARCH.mazzi[b];
     const sb = s.entra.length || s.esce.length
       ? `<div class="sb-colonne"><div><span class="sb-etichetta su">Entra</span>${s.entra.length ? punti(s.entra) : '<p class="vuoto-sb">—</p>'}</div><div><span class="sb-etichetta giu">Esce</span>${s.esce.length ? punti(s.esce) : '<p class="vuoto-sb">—</p>'}</div></div>`
-      : `<p class="k-motivo">${s.senzaMazzo ? 'Per dirti cosa entra e cosa esce servono le carte del tuo mazzo: questo non e\' il mazzo che hai caricato.' : 'Nel tuo sideboard non vedo carte adatte a questa sfida.'}</p>`;
+      : '<p class="k-motivo">Nel tuo sideboard non vedo carte adatte a questa sfida.</p>';
     const fonte = s.fonte ? ` Fonte: <a href="${esc(s.fonte.url)}" target="_blank" rel="noopener">${esc(s.fonte.nome)}</a>.` : '';
-    return `<div class="dettaglio-testa"><div><span class="dettaglio-sopra">Avversario</span><h3>${esc(B.nome)}</h3></div><span class="badge grande ${CLASSE[s.esito]}">${ETICHETTA[s.esito]}</span></div>
+    const badge = s.esito ? `<span class="badge grande ${CLASSE[s.esito]}">${ETICHETTA[s.esito]}</span>` : '<span class="badge grande b-nd">Senza stima</span>';
+    return `<div class="dettaglio-testa"><div><span class="dettaglio-sopra">Avversario</span><h3>${esc(B.nome)}</h3></div>${badge}</div>
       <p class="nota-piano">${esc(B.piano)}</p>
       <div class="schede-consigli">
         ${blocco('Perché', punti(s.perche))}
@@ -204,42 +244,41 @@
   function disegna() {
     if (errore || !META || !ARCH) { radice.innerHTML = '<div class="cornice calcolo"><p>Non riesco a caricare i dati del meta. Riprova tra poco.</p></div>'; return; }
     const m = LC.mazzo();
-    const riconosciuto = m ? riconosci(m) : null;
-    stato.mio = stato.mio && ARCH.mazzi[stato.mio] && stato.daUtente ? stato.mio : mioMazzo();
-    if (!stato.mio) stato.mio = 'dt';
-    const ids = Object.keys(ARCH.mazzi);
-    const avversari = ids.filter(i => i !== stato.mio);
-    if (!stato.contro || !avversari.includes(stato.contro)) stato.contro = avversari.find(i => i === 'hogaak') || avversari[0];
-
-    const chipMio = ids.map(i => `<button class="chip" data-meta="mio" data-id="${i}" aria-pressed="${i === stato.mio}">${esc(ARCH.mazzi[i].nome)}</button>`).join('');
-    const chipContro = avversari.map(i => {
-      const e = rapporto(stato.mio, i);
-      return `<button class="chip chip-esito" data-meta="contro" data-id="${i}" aria-pressed="${i === stato.contro}"><span class="pallino p-${e}" aria-hidden="true"></span>${esc(ARCH.mazzi[i].nome)}<span class="solo-lettore"> (${ETICHETTA[e]})</span></button>`;
-    }).join('');
-    const nota = riconosciuto === stato.mio ? 'Riconosciuto dalle carte del tuo mazzo.' : (riconosciuto ? `Il tuo mazzo sembra ${esc(ARCH.mazzi[riconosciuto].nome)}.` : 'Non riconosco il tuo mazzo: scegli tu quale vuoi provare.');
-
+    const mio = mioMazzo();
+    let contro = avversario();
+    if (!contro || contro === mio) contro = ordine().map(d => d.id).find(i => i !== mio);
+    const nota = mio ? `Il tuo mazzo: <b>${esc(ARCH.mazzi[mio].nome)}</b> (riconosciuto dalle carte).` : 'Non riconosco il tuo mazzo fra quelli del meta: ti mostro cosa sapere di ogni avversario, ma senza stima.';
     radice.innerHTML = `<div class="mano-testa"><div><h2 class="titolo-sezione">Meta Legacy</h2>
       <p class="aiuto">Cosa si gioca adesso (dicembre 2026) e come affrontarlo.</p></div></div>
-      <div class="cornice blocco"><h3>Il tuo mazzo contro il meta</h3>
+      <div class="cornice blocco"><h3>${esc(m ? m.nome : 'Il tuo mazzo')} contro il meta</h3>
+        <p class="nota">${nota}</p>
         <p class="nota"><b>Come leggere:</b> favorevole / equilibrato / sfavorevole sono <b>stime</b>, non percentuali di vittoria. Dove c'è scritto "da verificare" il consiglio è una mia idea, non ancora controllata.</p>
-        <p class="etichetta-gruppo">Il tuo mazzo</p><div class="chips">${chipMio}</div><p class="nota">${nota} Puoi anche scegliere un altro mazzo per provare come se la cava.</p>
-        <p class="etichetta-gruppo">Avversario</p><div class="chips">${chipContro}</div>
-        <div class="dettaglio" id="dettaglio-meta">${dettaglio(stato.mio, stato.contro)}</div>
+        <p class="etichetta-gruppo">Scegli l'avversario (dal più giocato)</p>${tendina('meta', contro, false)}
+        <div class="dettaglio" id="dettaglio-meta">${dettaglio(mio, contro)}</div>
       </div>
       <div class="cornice blocco"><h3>I mazzi più giocati</h3><p class="nota">${esc(META.avviso)}</p>${elencoMeta()}
       <p class="nota"><b>Ban recenti:</b> ${esc(META.ban)}</p>
-      <p class="nota">Fonti: ${META.fonti.filter(f => ['titan', 'decks', 'ewe'].includes(f.id)).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(' · ')}</p></div>`;
+      <p class="nota">Fonti: ${META.fonti.filter(f => ['titan', 'decks', 'ewe', 'nexus'].includes(f.id)).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(' · ')}</p></div>`;
   }
 
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-meta]');
-    if (!b) return;
-    if (b.dataset.meta === 'mio') { stato.mio = b.dataset.id; stato.daUtente = true; scegliMio(b.dataset.id); }
-    else stato.contro = b.dataset.id;
-    disegna();
+    const bott = ev.target.closest('.tendina-bottone');
+    if (bott) {
+      const t = bott.closest('.tendina'), l = t.querySelector('.tendina-lista');
+      const apri = l.hidden;
+      chiudiTendine(t);
+      l.hidden = !apri; bott.setAttribute('aria-expanded', String(apri));
+      if (apri) { const sel = l.querySelector('[aria-selected="true"]'); if (sel) sel.scrollIntoView({ block: 'nearest' }); }
+      return;
+    }
+    const sc = ev.target.closest('[data-tendina-scelta]');
+    if (sc) { chiudiTendine(); scegliAvversario(sc.dataset.tendinaScelta); return; }
+    if (!ev.target.closest('.tendina')) chiudiTendine();
   });
-  document.addEventListener('lc:sezione', async () => { if (LC.sezione() === 'meta') { await carica(); stato.daUtente = false; disegna(); } });
-  document.addEventListener('lc:mazzo', () => { stato.daUtente = false; if (LC.sezione() === 'meta' && META) disegna(); });
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape') chiudiTendine(); });
+  document.addEventListener('lc:avversario', () => { if (LC.sezione() === 'meta' && META) disegna(); });
+  document.addEventListener('lc:sezione', async () => { if (LC.sezione() === 'meta') { await carica(); disegna(); } });
+  document.addEventListener('lc:mazzo', () => { if (LC.sezione() === 'meta' && META) disegna(); });
 
-  window.Meta = { carica, archetipo: () => mioMazzo(), profilo: id => (ARCH && ARCH.mazzi[id]) || null, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
+  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
 })();

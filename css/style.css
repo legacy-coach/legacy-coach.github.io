@@ -436,6 +436,19 @@ html[data-theme="light"] .dettaglio { background: rgba(255, 255, 255, .5); }
 .sb-etichetta { display: inline-block; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid currentColor; }
 .sb-etichetta.su { color: var(--ok); } .sb-etichetta.giu { color: var(--no); }
 .vuoto-sb { margin: 0; color: var(--testo-2); }
+/* ---- Tendina (menu a discesa dell'app) ---- */
+.tendina { position: relative; max-width: 30rem; margin: .4rem 0; }
+.tendina-bottone { width: 100%; min-height: 3rem; display: flex; align-items: center; gap: .6rem; padding: .4rem .9rem; border: 1px solid var(--oro); border-radius: .8rem; background: rgba(0, 0, 0, .25); color: var(--testo); font-size: 1rem; text-align: left; }
+html[data-theme="light"] .tendina-bottone { background: rgba(255, 255, 255, .7); }
+.tendina-bottone svg { width: 1.2rem; height: 1.2rem; flex: none; margin-left: .2rem; color: var(--oro-chiaro); transition: transform .15s; }
+.tendina-bottone[aria-expanded="true"] svg { transform: rotate(180deg); }
+.t-nome { flex: 1; min-width: 0; font-weight: 600; }
+.t-quota { color: var(--testo-2); font-size: .9rem; }
+.tendina-lista { position: absolute; left: 0; right: 0; top: calc(100% + .3rem); z-index: 30; margin: 0; padding: .3rem; list-style: none; max-height: min(60dvh, 24rem); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--oro); border-radius: .8rem; background: var(--bg); box-shadow: var(--ombra); }
+.tendina-lista[hidden] { display: none; }
+.tendina-lista button { width: 100%; min-height: 2.9rem; display: flex; align-items: center; gap: .6rem; padding: .3rem .7rem; border: 0; border-radius: .6rem; background: transparent; color: var(--testo); font-size: 1rem; text-align: left; }
+.tendina-lista button:hover { background: color-mix(in srgb, var(--oro) 16%, transparent); }
+.tendina-lista [aria-selected="true"] button { background: color-mix(in srgb, var(--oro) 24%, transparent); }
 .scontro { border: 1px solid var(--linea); border-radius: .8rem; margin-top: .7rem; background: rgba(0, 0, 0, .15); }
 html[data-theme="light"] .scontro { background: rgba(255, 255, 255, .5); }
 .scontro summary { cursor: pointer; padding: .8rem 1rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-height: 2.75rem; }

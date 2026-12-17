@@ -26,6 +26,7 @@
   }
   document.addEventListener('lc:sezione', pianifica);
   document.addEventListener('lc:mazzo', () => { S.prova = null; pianifica(); });
+  document.addEventListener('lc:avversario', () => { if (attiva() && S.risultato) disegnaProva(); });
 
   async function avvia() {
     if (window.Meta) await Meta.carica();
@@ -189,7 +190,7 @@
         if (g.motivo) lista.push(g.motivo);
       }
       if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
-      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo()) : null;
+      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario()) : null;
       if (q) {
         const et = { buona: ['ok', 'Carte buone'], media: ['medio', 'Carte nella media'], debole: ['no', 'Carte deboli'] }[q.livello];
         lista.push(`<b class="${et[0]}">${et[1]}.</b> ${q.righe.join(' ')}`);
@@ -202,7 +203,8 @@
       if (tenute.length >= 6 && tenute.filter(c => !c.terra).length && !eco) lista.push('Nessuna carta che costa 2 o meno: la mano parte lenta.');
       verdetto = `<div class="verdetto">${lista.map(x => `<p>${x}</p>`).join('')}</div>`;
     }
-    box.innerHTML = `<h3>Prova una mano</h3>
+    const sceltaAvv = (window.Meta && Meta.pronto()) ? `<p class="etichetta-gruppo">Contro chi giochi? (facoltativo)</p>${Meta.tendina('mano', Meta.avversario(), true)}` : '';
+    box.innerHTML = `<h3>Prova una mano</h3>${sceltaAvv}
       <p class="nota">${attesa ? 'Dopo un mulligan peschi 7 carte e ne metti in fondo una per ogni mulligan (regola di Londra).' : 'Ti pesco 7 carte dal tuo mazzo. Tocca una carta per leggerla.'}</p>
       <div class="carte-mano">${carteHtml}</div>${verdetto}
       <div class="riga-bottoni sinistra">

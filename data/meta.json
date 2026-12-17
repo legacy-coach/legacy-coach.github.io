@@ -26,13 +26,18 @@
       "id": "tapped",
       "nome": "TappedOut - Death and Taxes con guida al sideboard (vecchia, circa 8 anni)",
       "url": "https://tappedout.net/mtg-decks/legacy-death-and-taxes-with-sideboard-guide/"
+    },
+    {
+      "id": "nexus",
+      "nome": "MTG Nexus - Legacy (data incerta)",
+      "url": "https://www.mtg-nexus.com/meta/legacy"
     }
   ],
   "ban": "Ban Legacy recenti trovati: Undercity Informer (maggio 2026), Candelabra of Tawnos (fine giugno 2026). Per The Fantasticar le fonti non concordano sulla data: da verificare. Controlla sempre la lista ufficiale di Wizards.",
   "mazzi": [
     {
       "id": "hogaak",
-      "nome": "Hogaak (Dimir Hogaak / Hogaak Tempo)",
+      "nome": "Hogaak",
       "quote": [
         {
           "f": "titan",
@@ -92,7 +97,7 @@
     },
     {
       "id": "boros",
-      "nome": "Boros Energy / Boros Ocelot",
+      "nome": "Boros",
       "quote": [
         {
           "f": "titan",
@@ -172,6 +177,42 @@
         }
       ],
       "idea": "Blu-nero: creature economiche, scarto e contromagie."
+    },
+    {
+      "id": "tron",
+      "nome": "Tron",
+      "quote": [
+        {
+          "f": "nexus",
+          "v": 4,
+          "nota": "tra il 4 e l'8%, data incerta"
+        }
+      ],
+      "idea": "Mette insieme le tre terre Urza per avere molto mana."
+    },
+    {
+      "id": "uwx",
+      "nome": "UWx Control",
+      "quote": [
+        {
+          "f": "decks",
+          "v": 3.69,
+          "nota": "pagina MTGO di giugno 2026"
+        }
+      ],
+      "idea": "Controllo bianco-blu con contromagie e rimozioni."
+    },
+    {
+      "id": "eldrazi",
+      "nome": "Eldrazi Stompy",
+      "quote": [
+        {
+          "f": "decks",
+          "v": null,
+          "nota": "quota non trovata: ha vinto un torneo a Tokyo l'8 dicembre"
+        }
+      ],
+      "idea": "Creature grosse incolori giocate presto."
     }
   ],
   "mazzo_esempio": {
