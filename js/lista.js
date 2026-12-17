@@ -21,14 +21,15 @@ const Lista = (() => {
   const RE_FINE = /^(?:maybeboard|considering|tokens?|wishlist|maybe)$/i;
 
   function intestazione(t) {
-    let s = t.trim().replace(/^[\s#=*>\/\-•·]+/, '').replace(/[\s:=*#\-–—]+$/, '');
+    const tra = /^\s*[\[(<]\s*[^\d\]\)>]{2,40}[\])>]\s*:?\s*$/.test(t);   // "[TERRE]": una riga tutta tra parentesi e' un titolo
+    let s = t.trim().replace(/^[\s#=*>\/\-•·\[(<]+/, '').replace(/[\s:=*#\-–—\])>]+$/, '');
     s = s.replace(/\s*[(\[]\s*\d+(?:\s*\+\s*\d+)?\s*(?:cards?|carte)?\s*[)\]]\s*$/i, '')
       .replace(/\s*[:\-–]\s*\d+\s*(?:cards?|carte)?$/i, '').replace(/\s+\d{1,3}$/, '').trim();
     if (!s) return null;
     if (RE_SIDE.test(s) || RE_COMP.test(s)) return 'side';
     if (RE_MAIN.test(s)) return 'main';
     if (RE_FINE.test(s)) return 'fine';
-    if (RE_TIPO.test(s)) return 'tipo';
+    if (RE_TIPO.test(s) || tra) return 'tipo';
     return null;
   }
 

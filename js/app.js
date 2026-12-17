@@ -182,7 +182,7 @@
         <p class="nota">Costo di mana delle carte che non sono terre.</p>
       </div>
       <div class="riquadro cornice"><h3>Colori</h3>
-        <div class="colori">${Object.keys(p).filter(k => p[k]).map(k => `<div class="riga-colore">${simbolo(k)}<div class="nastro"><div style="width:${Math.round(p[k] / maxP * 100)}%;background:${COLORE_CSS[k]}"></div></div><b>${p[k]}</b></div>`).join('') || '<p class="nota">Nessun colore.</p>'}</div>
+        <div class="colori">${Object.keys(p).filter(k => p[k]).map(k => `<div class="riga-colore">${simbolo(k)}<div class="nastro"><div style="width:${Math.round(p[k] / maxP * 100)}%;background:${COLORE_CSS[k]}"></div></div><b>${p[k]}</b></div>`).join('') || '<p class="nota">Mazzo senza colore: carte incolori (artefatti e terre).</p>'}</div>
         ${problemi.length ? `<div class="problemi"><b>Da controllare</b><ul>${problemi.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       </div>`;
   }
@@ -373,7 +373,7 @@
   /* ---------- Importazione "a tutto" ---------- */
   const imp = { trovate: [], sconosciute: [], nomeFile: '' };
 
-  function mostraPasso(n) { $('#imp-passo1').hidden = n !== 1; $('#imp-passo2').hidden = n !== 2; }
+  function mostraPasso(n) { $('#imp-passo1').hidden = n !== 1; $('#imp-passo2').hidden = n !== 2; $('#dlg-importa').classList.toggle('passo2', n === 2); }
 
   function apriImporta() {
     $('#imp-esito').textContent = '';
