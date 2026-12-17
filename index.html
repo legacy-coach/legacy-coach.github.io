@@ -15,9 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="Legacy Coach">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
-<body data-vista="mazzo">
+<body data-vista="mazzo" data-sezione="mazzo">
 <div class="sfondo" aria-hidden="true"></div>
 
 <header class="testata">
@@ -64,6 +64,12 @@
     </div>
   </section>
 
+  <nav class="menu-sezioni" role="tablist" aria-label="Sezioni">
+    <button role="tab" data-azione="sezione" data-s="mazzo" aria-selected="true">Il mazzo</button>
+    <button role="tab" data-azione="sezione" data-s="mano" aria-selected="false">Mano di prova</button>
+  </nav>
+
+  <div class="sezione sezione-mazzo" id="sezione-mazzo">
   <div class="schede" role="tablist" aria-label="Scegli cosa vedere">
     <button role="tab" data-vai="mazzo" aria-selected="true">Il mazzo</button>
     <button role="tab" data-vai="cerca" aria-selected="false">Aggiungi carte</button>
@@ -91,6 +97,11 @@
       </div>
     </aside>
   </div>
+  </div>
+
+  <section class="sezione sezione-mano" id="sezione-mano" aria-label="Mano di prova">
+    <div id="mano-contenuto"></div>
+  </section>
 </main>
 
 <footer class="piede">
@@ -167,8 +178,10 @@
 
 <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
 
-<script src="js/scryfall.js?v=10"></script>
-<script src="js/lista.js?v=10"></script>
-<script src="js/app.js?v=10"></script>
+<script src="js/scryfall.js?v=11"></script>
+<script src="js/lista.js?v=11"></script>
+<script src="js/simula.js?v=11"></script>
+<script src="js/app.js?v=11"></script>
+<script src="js/mano.js?v=11"></script>
 </body>
 </html>

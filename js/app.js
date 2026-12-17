@@ -106,6 +106,11 @@
   }
 
   function rendiMazzo() {
+    rendiMazzoInterno();
+    document.dispatchEvent(new CustomEvent('lc:mazzo'));       // le altre sezioni (mano di prova...) si aggiornano
+  }
+
+  function rendiMazzoInterno() {
     const m = mazzoAttivo();
     $('#nome-mazzo').textContent = m ? m.nome : 'Nessun mazzo';
     const box = $('#mazzo');
@@ -596,6 +601,13 @@
     window.scrollTo({ top: 0 });
   }
 
+  function vaiSezione(s) {
+    document.body.dataset.sezione = s;
+    $$('.menu-sezioni [data-s]').forEach(b => b.setAttribute('aria-selected', b.dataset.s === s ? 'true' : 'false'));
+    window.scrollTo({ top: 0 });
+    document.dispatchEvent(new CustomEvent('lc:sezione', { detail: s }));
+  }
+
   function applicaTema(t) {
     document.documentElement.setAttribute('data-theme', t);
     try { localStorage.setItem(CH_TEMA, t); } catch (e) {}
@@ -638,6 +650,7 @@
       if (!nome) return;
       m.nome = nome; salvaTutto(); rendiMazzo();
     },
+    sezione: b => vaiSezione(b.dataset.s),
     importa: () => apriImporta(),
     'scegli-file': () => $('#imp-file').click(),
     'importa-leggi': () => importaLeggi(),
@@ -754,6 +767,19 @@
     if (!$('#imp-passo1').hidden && ev.dataTransfer.files[0]) leggiFile(ev.dataTransfer.files[0]);
   });
   $('#imp-file').addEventListener('change', ev => { leggiFile(ev.target.files[0]); ev.target.value = ''; });
+
+  /* Piccola "porta" per le altre sezioni (js/mano.js ...): leggono il mazzo senza toccare lo stato */
+  window.LC = {
+    mazzo() {
+      const m = mazzoAttivo();
+      if (!m) return null;
+      return { id: m.id, nome: m.nome, main: righe(m, false), side: righe(m, true) };
+    },
+    immagine: (c, tipo) => immagineCarta(c, tipo),
+    simbolo, esc, categoria, avviso,
+    apri: id => apriScheda(id),
+    sezione: () => document.body.dataset.sezione
+  };
 
   async function avvia() {
     iniziaChips();

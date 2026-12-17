@@ -392,6 +392,51 @@ html[data-theme="light"] .opzione { background: rgba(255, 255, 255, .6); }
 .opzione:hover { border-color: var(--oro); background: color-mix(in srgb, var(--oro) 12%, transparent); }
 .opzione:active { transform: scale(.99); }
 
+/* ---- Menu delle sezioni (Il mazzo / Mano di prova) ---- */
+.menu-sezioni { display: flex; gap: .4rem; padding: .3rem; margin: 0 auto 1.25rem; width: fit-content; max-width: 100%; border: 1px solid var(--linea); border-radius: 999px; background: var(--pannello); }
+.menu-sezioni button { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--testo); font-weight: 600; font-family: var(--font-titoli); letter-spacing: .06em; }
+.menu-sezioni button[aria-selected="true"] { background: linear-gradient(180deg, var(--oro-chiaro), var(--oro)); color: #1a1306; }
+body[data-sezione="mano"] .sezione-mazzo { display: none; }
+body[data-sezione="mazzo"] .sezione-mano { display: none; }
+
+/* ---- Mano di prova ---- */
+.mano-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+.mano-testa > div:first-child { flex: 1 1 22rem; min-width: 0; }
+.segmenti { display: inline-flex; padding: .25rem; gap: .25rem; border: 1px solid var(--linea); border-radius: 999px; background: var(--pannello); }
+.segmenti button { min-height: 2.6rem; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: var(--testo); font-weight: 600; }
+.segmenti button[aria-pressed="true"] { background: linear-gradient(180deg, var(--oro-chiaro), var(--oro)); color: #1a1306; }
+.blocco { padding: 1.2rem 1.3rem; margin-bottom: 1.25rem; }
+.blocco h3 { margin: 0 0 .3rem; font-family: var(--font-titoli); color: var(--oro-chiaro); letter-spacing: .06em; font-size: 1.15rem; }
+.calcolo { padding: 1.5rem; text-align: center; }
+.progresso { height: .6rem; border-radius: 999px; background: rgba(0, 0, 0, .3); overflow: hidden; margin-top: .8rem; }
+.progresso div { height: 100%; background: linear-gradient(90deg, var(--oro-scuro), var(--oro-chiaro)); transition: width .15s; }
+.breve { margin: .5rem 0 0; padding-left: 1.2rem; display: grid; gap: .55rem; }
+.breve li { line-height: 1.45; }
+.breve b { color: var(--oro-chiaro); }
+.mano-griglia { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 1.25rem; align-items: start; }
+.riga-k { padding: .7rem 0; border-top: 1px solid color-mix(in srgb, var(--linea) 60%, transparent); }
+.riga-k:first-of-type { border-top: 0; }
+.k-testa { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.k-perc { margin-left: auto; color: var(--testo-2); font-size: .92rem; }
+.k-barra { height: .55rem; border-radius: 999px; background: rgba(0, 0, 0, .28); overflow: hidden; margin: .4rem 0; flex: 1; }
+.k-barra div { height: 100%; border-radius: 999px; }
+.v-si { background: var(--ok); } .v-forse { background: var(--oro); } .v-no { background: var(--no); } .v-nd { background: var(--testo-2); }
+.k-motivo { margin: 0; color: var(--testo-2); font-size: .92rem; }
+.badge { padding: .12rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 700; border: 1px solid currentColor; }
+.b-si { color: var(--ok); } .b-forse { color: var(--oro-chiaro); } .b-no { color: var(--no); } .b-nd { color: var(--testo-2); }
+.riga-t { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr) 3.5rem; align-items: center; gap: .6rem; margin-top: .4rem; }
+.riga-t b { text-align: right; }
+.et-colore { min-width: 4.5rem; font-size: .9rem; color: var(--testo-2); }
+.ok { color: var(--ok); } .medio { color: var(--oro-chiaro); } span.no, b.no { color: var(--no); }
+.nota-limite { margin: 0 0 1rem; }
+.carte-mano { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .6rem; margin: .9rem 0; }
+.carta-mano { position: relative; padding: 0; border: 0; background: none; border-radius: 4.7% / 3.4%; }
+.carta-mano.in-fondo { opacity: .45; transform: translateY(.6rem); }
+.etichetta-fondo { position: absolute; left: 50%; bottom: .4rem; transform: translateX(-50%); padding: .1rem .5rem; border-radius: 999px; background: #000c; color: #fff; font-size: .75rem; white-space: nowrap; }
+.verdetto { padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: .8rem; background: rgba(0, 0, 0, .18); }
+html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
+.verdetto p { margin: .25rem 0; }
+
 /* ==========================================================================
    2) DESKTOP (stile predefinito, da 1050px in su: nessuna @media)
    ========================================================================== */
@@ -431,6 +476,8 @@ html[data-theme="light"] .opzione { background: rgba(255, 255, 255, .6); }
   .statistiche .riquadro:first-child { grid-column: 1 / -1; }
   .risultati { grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); }
   .scheda { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); }
+  .mano-griglia { grid-template-columns: minmax(0, 1fr); }
+  .carte-mano { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* Tablet in piedi (portrait): scheda carta impilata */
@@ -468,4 +515,11 @@ html[data-theme="light"] .opzione { background: rgba(255, 255, 255, .6); }
   .dlg .riga-bottoni.sinistra { flex-direction: column; }
   .dlg .riga-bottoni .btn { width: 100%; }
   #imp-anteprima { max-height: 42dvh; }
+  .menu-sezioni { width: 100%; }
+  .menu-sezioni button { flex: 1; padding: 0 .5rem; font-size: .92rem; }
+  .segmenti { width: 100%; }
+  .segmenti button { flex: 1; padding: 0 .4rem; }
+  .blocco { padding: 1rem; }
+  .carte-mano { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mano-testa .segmenti { order: 2; }
 }
