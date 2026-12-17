@@ -2,77 +2,277 @@
   "aggiornato": "2026-12-17",
   "avviso": "Le percentuali sono quote di presenza (quanti mazzi su 100 giocano quel mazzo), non percentuali di vittoria. In Legacy non esistono percentuali di vittoria precise e affidabili per ogni sfida: le valutazioni 'favorevole / equilibrato / sfavorevole' sono STIME, scritte a mano e da verificare con chi gioca. I siti piu' grandi (MTGGoldfish, MTGDecks) bloccano la lettura automatica: i numeri vengono dai riassunti delle ricerche e non sono stati controllati pagina per pagina.",
   "fonti": [
-    { "id": "titan", "nome": "MTGTitan - mazzi MTGO, 14 nov - 13 dic 2026", "url": "https://www.mtgtitan.com/legacy" },
-    { "id": "decks", "nome": "MTGDecks - Legacy, dicembre 2026", "url": "https://mtgdecks.net/Legacy" },
-    { "id": "ewe", "nome": "EWE 2026 - dati di 3 regioni (note.com)", "url": "https://note.com/oumasanbaken/n/n8f0a3e8cd217?hl=en" },
-    { "id": "tcg", "nome": "TCGcontender - guida BW Death & Taxes", "url": "https://tcgcontender.com/mtg/guides/play/legacy/bw-death-taxes" },
-    { "id": "tapped", "nome": "TappedOut - Death and Taxes con guida al sideboard (vecchia, circa 8 anni)", "url": "https://tappedout.net/mtg-decks/legacy-death-and-taxes-with-sideboard-guide/" }
+    {
+      "id": "titan",
+      "nome": "MTGTitan - mazzi MTGO, 14 nov - 13 dic 2026",
+      "url": "https://www.mtgtitan.com/legacy"
+    },
+    {
+      "id": "decks",
+      "nome": "MTGDecks - Legacy, dicembre 2026",
+      "url": "https://mtgdecks.net/Legacy"
+    },
+    {
+      "id": "ewe",
+      "nome": "EWE 2026 - dati di 3 regioni (note.com)",
+      "url": "https://note.com/oumasanbaken/n/n8f0a3e8cd217?hl=en"
+    },
+    {
+      "id": "tcg",
+      "nome": "TCGcontender - guida BW Death & Taxes",
+      "url": "https://tcgcontender.com/mtg/guides/play/legacy/bw-death-taxes"
+    },
+    {
+      "id": "tapped",
+      "nome": "TappedOut - Death and Taxes con guida al sideboard (vecchia, circa 8 anni)",
+      "url": "https://tappedout.net/mtg-decks/legacy-death-and-taxes-with-sideboard-guide/"
+    }
   ],
   "ban": "Ban Legacy recenti trovati: Undercity Informer (maggio 2026), Candelabra of Tawnos (fine giugno 2026). Per The Fantasticar le fonti non concordano sulla data: da verificare. Controlla sempre la lista ufficiale di Wizards.",
   "mazzi": [
-    { "id": "hogaak", "nome": "Hogaak (Dimir Hogaak / Hogaak Tempo)", "quote": [ { "f": "titan", "v": 14.0 }, { "f": "decks", "v": 9.69 }, { "f": "ewe", "v": 10.2 } ],
-      "idea": "Mette in gioco Hogaak e altre creature dal cimitero in pochissimi turni, senza pagare mana." },
-    { "id": "sneak", "nome": "Sneak and Show", "quote": [ { "f": "titan", "v": 7.4 } ],
-      "idea": "Mette in gioco un gigante (Emrakul, Griselbrand) al turno 2-3 con Show and Tell o Sneak Attack." },
-    { "id": "reanimator", "nome": "Reanimator", "quote": [ { "f": "titan", "v": 5.9 } ],
-      "idea": "Butta un mostro enorme nel cimitero e lo rianima subito." },
-    { "id": "lands", "nome": "Lands", "quote": [ { "f": "titan", "v": 5.2 }, { "f": "decks", "v": 5.05 }, { "f": "ewe", "v": 5.2 } ],
-      "idea": "Mazzo di terre speciali (Dark Depths, Thespian's Stage, Tabernacle) che crea una creatura 20/20." },
-    { "id": "boros", "nome": "Boros Energy / Boros Ocelot", "quote": [ { "f": "titan", "v": 4.9, "nota": "Boros Energy" }, { "f": "decks", "v": 4.67, "nota": "Boros Ocelot" }, { "f": "ewe", "v": 5.1, "nota": "Boros Ocelot" } ],
-      "idea": "Mazzo veloce rosso-bianco di creature e bruciature." },
-    { "id": "doomsday", "nome": "Doomsday", "quote": [ { "f": "decks", "v": 4.4 }, { "f": "ewe", "v": 5.0 } ],
-      "idea": "Combo: con Doomsday si prepara una pila di 5 carte per vincere in un colpo." },
-    { "id": "blink", "nome": "Azorius Blink", "quote": [ { "f": "decks", "v": 4.4 } ], "idea": "Controllo bianco-blu che riusa gli effetti delle creature." },
-    { "id": "aluren", "nome": "Aluren", "quote": [ { "f": "ewe", "v": 6.4 } ], "idea": "Combo con creature a costo basso che si ripetono all'infinito." }
+    {
+      "id": "hogaak",
+      "nome": "Hogaak (Dimir Hogaak / Hogaak Tempo)",
+      "quote": [
+        {
+          "f": "titan",
+          "v": 14.0
+        },
+        {
+          "f": "decks",
+          "v": 9.69
+        },
+        {
+          "f": "ewe",
+          "v": 10.2
+        }
+      ],
+      "idea": "Mette in gioco Hogaak e altre creature dal cimitero in pochissimi turni, senza pagare mana."
+    },
+    {
+      "id": "sneak",
+      "nome": "Sneak and Show",
+      "quote": [
+        {
+          "f": "titan",
+          "v": 7.4
+        }
+      ],
+      "idea": "Mette in gioco un gigante (Emrakul, Griselbrand) al turno 2-3 con Show and Tell o Sneak Attack."
+    },
+    {
+      "id": "reanimator",
+      "nome": "Reanimator",
+      "quote": [
+        {
+          "f": "titan",
+          "v": 5.9
+        }
+      ],
+      "idea": "Butta un mostro enorme nel cimitero e lo rianima subito."
+    },
+    {
+      "id": "lands",
+      "nome": "Lands",
+      "quote": [
+        {
+          "f": "titan",
+          "v": 5.2
+        },
+        {
+          "f": "decks",
+          "v": 5.05
+        },
+        {
+          "f": "ewe",
+          "v": 5.2
+        }
+      ],
+      "idea": "Mazzo di terre speciali (Dark Depths, Thespian's Stage, Tabernacle) che crea una creatura 20/20."
+    },
+    {
+      "id": "boros",
+      "nome": "Boros Energy / Boros Ocelot",
+      "quote": [
+        {
+          "f": "titan",
+          "v": 4.9,
+          "nota": "Boros Energy"
+        },
+        {
+          "f": "decks",
+          "v": 4.67,
+          "nota": "Boros Ocelot"
+        },
+        {
+          "f": "ewe",
+          "v": 5.1,
+          "nota": "Boros Ocelot"
+        }
+      ],
+      "idea": "Mazzo veloce rosso-bianco di creature e bruciature."
+    },
+    {
+      "id": "doomsday",
+      "nome": "Doomsday",
+      "quote": [
+        {
+          "f": "decks",
+          "v": 4.4
+        },
+        {
+          "f": "ewe",
+          "v": 5.0
+        }
+      ],
+      "idea": "Combo: con Doomsday si prepara una pila di 5 carte per vincere in un colpo."
+    },
+    {
+      "id": "blink",
+      "nome": "Azorius Blink",
+      "quote": [
+        {
+          "f": "decks",
+          "v": 4.4
+        }
+      ],
+      "idea": "Controllo bianco-blu che riusa gli effetti delle creature."
+    },
+    {
+      "id": "aluren",
+      "nome": "Aluren",
+      "quote": [
+        {
+          "f": "ewe",
+          "v": 6.4
+        }
+      ],
+      "idea": "Combo con creature a costo basso che si ripetono all'infinito."
+    },
+    {
+      "id": "dt",
+      "nome": "Death & Taxes",
+      "quote": [
+        {
+          "f": "decks",
+          "v": 3.12,
+          "nota": "pagina MTGO di giugno 2026"
+        }
+      ],
+      "idea": "Creature bianche piccole con tasse che rallentano l'avversario."
+    },
+    {
+      "id": "dimir",
+      "nome": "Dimir Tempo",
+      "quote": [
+        {
+          "f": "decks",
+          "v": 11.63,
+          "nota": "pagina MTGO, data incerta"
+        }
+      ],
+      "idea": "Blu-nero: creature economiche, scarto e contromagie."
+    }
   ],
   "mazzo_esempio": {
     "id": "dt",
     "nome": "Death & Taxes",
-    "firma": ["Thalia, Guardian of Thraben", "Stoneforge Mystic", "Aether Vial", "Mother of Runes"],
+    "firma": [
+      "Thalia, Guardian of Thraben",
+      "Stoneforge Mystic",
+      "Aether Vial",
+      "Mother of Runes"
+    ],
     "piano": "Creature bianche piccole e veloci, con 'tasse' (Thalia, Rishadan Port, Wasteland) per rallentare l'avversario mentre lo attacchi.",
     "scontri": [
-      { "contro": "hogaak", "esito": "sfavorevole", "fonte": "tcg",
+      {
+        "contro": "hogaak",
+        "esito": "sfavorevole",
+        "fonte": "tcg",
         "perche": "Hogaak gioca creature dal cimitero senza usare le terre: le tue tasse e Wasteland non lo toccano. La guida BW lo da' sfavorevole (stima della guida, non dati di partite).",
         "cerca": "Una carta che ferma il cimitero (dal sideboard) o Mother of Runes per proteggere la tua creatura. Thalia da sola non basta.",
         "mulligan": "Tieni mani con creature economiche e almeno una risposta al cimitero dopo il sideboard; senza, serve velocita'.",
-        "entra": ["Rest in Peace", "Faerie Macabre", "Grafdigger's Cage", "Containment Priest"],
-        "esce": ["Wasteland", "Kaldra Compleat"],
-        "verificare": "Cosa togliere e' una mia idea: da far confermare." },
-      { "contro": "lands", "esito": "equilibrato", "fonte": "tcg",
+        "entra": [
+          "Rest in Peace",
+          "Faerie Macabre",
+          "Grafdigger's Cage",
+          "Containment Priest"
+        ],
+        "esce": [
+          "Wasteland",
+          "Kaldra Compleat"
+        ],
+        "verificare": "Cosa togliere e' una mia idea: da far confermare."
+      },
+      {
+        "contro": "lands",
+        "esito": "equilibrato",
+        "fonte": "tcg",
         "perche": "Le fonti non concordano (una guida lo da' sfavorevole, un'altra pari). Wasteland e Karakas sono ottimi contro le terre speciali e il 20/20 (Karakas lo rimanda in mano).",
         "cerca": "Wasteland sulla terra speciale giusta e pressione veloce con le creature prima che il loro gioco parta.",
         "mulligan": "Tieni mani con Wasteland o Karakas e una creatura veloce.",
-        "entra": ["Erode"],
-        "esce": ["Wrath of the Skies"],
-        "verificare": "Tutto da verificare con un giocatore esperto." },
-      { "contro": "sneak", "esito": "favorevole", "fonte": "tapped",
+        "entra": [
+          "Erode"
+        ],
+        "esce": [
+          "Wrath of the Skies"
+        ],
+        "verificare": "Tutto da verificare con un giocatore esperto."
+      },
+      {
+        "contro": "sneak",
+        "esito": "favorevole",
+        "fonte": "tapped",
         "perche": "Thalia fa costare di piu' Show and Tell e Sneak Attack; Swords e Solitude rimuovono il gigante. Giudizio da una guida vecchia.",
         "cerca": "Thalia presto e una rimozione (Swords) tenuta per il gigante.",
         "mulligan": "Una mano con Thalia o Vial e una rimozione e' molto buona.",
         "entra": [],
         "esce": [],
-        "verificare": "Giudizio di una guida di circa 8 anni fa: da verificare." },
-      { "contro": "reanimator", "esito": "equilibrato", "fonte": "tapped",
+        "verificare": "Giudizio di una guida di circa 8 anni fa: da verificare."
+      },
+      {
+        "contro": "reanimator",
+        "esito": "equilibrato",
+        "fonte": "tapped",
         "perche": "Una guida vecchia da' bene contro la versione blu-nera e male contro quella nero-rossa. Con Rest in Peace e Containment Priest dal sideboard il mazzo migliora molto.",
         "cerca": "Una risposta al cimitero dal sideboard; Swords/Solitude per il mostro rianimato.",
         "mulligan": "Prima del sideboard tieni solo mani che pressano subito.",
-        "entra": ["Rest in Peace", "Containment Priest", "Faerie Macabre", "Grafdigger's Cage"],
-        "esce": ["Kaldra Compleat", "Batterskull"],
-        "verificare": "Cosa togliere e' una mia idea: da verificare." },
-      { "contro": "doomsday", "esito": "favorevole", "fonte": null,
+        "entra": [
+          "Rest in Peace",
+          "Containment Priest",
+          "Faerie Macabre",
+          "Grafdigger's Cage"
+        ],
+        "esce": [
+          "Kaldra Compleat",
+          "Batterskull"
+        ],
+        "verificare": "Cosa togliere e' una mia idea: da verificare."
+      },
+      {
+        "contro": "doomsday",
+        "esito": "favorevole",
+        "fonte": null,
         "perche": "Stima mia, non da una fonte: Thalia e le terre che tassano rendono difficile preparare la combo, e le creature veloci li pressano.",
         "cerca": "Thalia, Port e Wasteland presto; tieni Swords per chi cerca di chiudere.",
         "mulligan": "Mani con creature e tasse.",
-        "entra": ["Deafening Silence"],
+        "entra": [
+          "Deafening Silence"
+        ],
         "esce": [],
-        "verificare": "Stima mia: da verificare." },
-      { "contro": "boros", "esito": "equilibrato", "fonte": null,
+        "verificare": "Stima mia: da verificare."
+      },
+      {
+        "contro": "boros",
+        "esito": "equilibrato",
+        "fonte": null,
         "perche": "Stima mia: due mazzi di creature veloci. Mother of Runes e Batterskull danno vantaggio, ma loro bruciano le tue creature piccole.",
         "cerca": "Mother of Runes e Stoneforge presto; Batterskull ti da' vita e una creatura grande.",
         "mulligan": "Mani con giocate al turno 1-2.",
         "entra": [],
         "esce": [],
-        "verificare": "Stima mia: da verificare." }
+        "verificare": "Stima mia: da verificare."
+      }
     ]
   }
 }

@@ -413,6 +413,29 @@ body[data-sezione="mano"] .sezione-mazzo, body[data-sezione="meta"] .sezione-maz
 .riga-meta:first-of-type { border-top: 0; }
 .riga-meta .k-motivo { margin: .15rem 0; }
 .fonte-sigla { color: var(--testo-2); font-size: .8rem; }
+/* ---- Consigli: il tuo mazzo contro un altro ---- */
+.etichetta-gruppo { margin: 1rem 0 .1rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--testo-2); font-weight: 700; }
+.chip-esito { display: inline-flex; align-items: center; gap: .5rem; }
+.pallino { width: .7rem; height: .7rem; border-radius: 50%; flex: none; }
+.p-F { background: var(--ok); } .p-E { background: var(--oro); } .p-S { background: var(--no); }
+.chip[aria-pressed="true"] .pallino { box-shadow: 0 0 0 2px #1a1306; }
+.solo-lettore { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.dettaglio { margin-top: 1.2rem; padding: 1.1rem; border: 1px solid var(--linea); border-radius: .9rem; background: rgba(0, 0, 0, .18); }
+html[data-theme="light"] .dettaglio { background: rgba(255, 255, 255, .5); }
+.dettaglio-testa { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.dettaglio-testa h3 { margin: 0; font-size: 1.5rem; }
+.dettaglio-sopra { font-size: .85rem; color: var(--testo-2); }
+.badge.grande { font-size: .95rem; padding: .3rem .9rem; }
+.nota-piano { margin: .5rem 0 1rem; color: var(--testo-2); }
+.schede-consigli { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.scheda-consiglio { padding: .9rem 1rem; border: 1px solid color-mix(in srgb, var(--linea) 70%, transparent); border-radius: .7rem; background: color-mix(in srgb, var(--pannello) 70%, transparent); min-width: 0; }
+.scheda-consiglio h4 { margin: 0 0 .5rem; font-family: var(--font-titoli); font-size: .9rem; letter-spacing: .12em; text-transform: uppercase; color: var(--oro-chiaro); }
+.scheda-consiglio ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; }
+.scheda-consiglio li, .scheda-consiglio p { line-height: 1.45; }
+.sb-colonne { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.sb-etichetta { display: inline-block; margin-bottom: .3rem; padding: .05rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 700; border: 1px solid currentColor; }
+.sb-etichetta.su { color: var(--ok); } .sb-etichetta.giu { color: var(--no); }
+.vuoto-sb { margin: 0; color: var(--testo-2); }
 .scontro { border: 1px solid var(--linea); border-radius: .8rem; margin-top: .7rem; background: rgba(0, 0, 0, .15); }
 html[data-theme="light"] .scontro { background: rgba(255, 255, 255, .5); }
 .scontro summary { cursor: pointer; padding: .8rem 1rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-height: 2.75rem; }
@@ -561,4 +584,8 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
   .blocco { padding: 1rem; }
   .carte-mano { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mano-testa .segmenti { order: 2; }
+  .schede-consigli { grid-template-columns: minmax(0, 1fr); }
+  .dettaglio { padding: .9rem; }
+  .dettaglio-testa h3 { font-size: 1.25rem; }
+  .chips .chip { min-height: 2.6rem; }
 }

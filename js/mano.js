@@ -28,6 +28,7 @@
   document.addEventListener('lc:mazzo', () => { S.prova = null; pianifica(); });
 
   async function avvia() {
+    if (window.Meta) await Meta.carica();
     const carte = carteMazzo();
     const firma = carte.map(x => x.c.id + ':' + x.q).join(',') + '|' + S.inizia;
     if (firma === S.firma && S.risultato) { disegna(); return; }
@@ -188,6 +189,14 @@
         if (g.motivo) lista.push(g.motivo);
       }
       if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
+      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo()) : null;
+      if (q) {
+        const et = { buona: ['ok', 'Carte buone'], media: ['medio', 'Carte nella media'], debole: ['no', 'Carte deboli'] }[q.livello];
+        lista.push(`<b class="${et[0]}">${et[1]}.</b> ${q.righe.join(' ')}`);
+        q.chiave.filter(k => !RUOLI[k.n]).slice(0, 3).forEach(k => lista.push(k.t));
+        if (g && g.esito === 'si' && q.livello === 'debole') lista.push('I numeri delle terre vanno bene ma le carte sono deboli: pensa se un mulligan ti da\' una mano migliore.');
+        if (g && g.esito === 'no' && q.livello === 'buona' && g.k >= 2) lista.push('Le carte sono buone, ma con queste terre il numero dice mulligan: decidi tu se rischiare.');
+      }
       lista.push(...consigliCarte(tenute, g));
       const eco = tenute.filter(c => !c.terra && c.tot <= 2).length;
       if (tenute.length >= 6 && tenute.filter(c => !c.terra).length && !eco) lista.push('Nessuna carta che costa 2 o meno: la mano parte lenta.');
