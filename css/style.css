@@ -493,6 +493,8 @@ html[data-theme="light"] .scontro { background: rgba(255, 255, 255, .5); }
 .verdetto { padding: .8rem 1rem; border: 1px solid var(--linea); border-radius: .8rem; background: rgba(0, 0, 0, .18); }
 html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
 .verdetto p { margin: .35rem 0; }
+.sotto-titolo { margin: 1.1rem 0 .2rem; font-family: var(--font-titoli); font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; color: var(--oro-chiaro); }
+.blocco .sb-colonne ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
 .verdetto-testa { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: .3rem; font-size: 1.1rem; }
 
 /* ==========================================================================
@@ -602,4 +604,5 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
   .dettaglio { padding: .9rem; }
   .dettaglio-testa h3 { font-size: 1.25rem; }
   .chips .chip { min-height: 2.6rem; }
+  .blocco .sb-colonne { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
 }

@@ -58,6 +58,37 @@
     return r;
   }
 
+  /* ---------- Cosa vuole fare il TUO mazzo (riconosciuto, oppure dedotto dalle carte) ---------- */
+  function deduciTipo(m) {
+    let creature = 0, contro = 0, rim = 0, cercaPesca = 0, tasse = 0, artef = 0, totNon = 0, somma = 0;
+    m.main.forEach(({ c, q }) => {
+      const r = ruoliCarta(c);
+      if (r.has('terra')) return;
+      totNon += q; somma += (c.cmc || 0) * q;
+      if (/creature/i.test(c.tipo)) creature += q;
+      if (/artifact/i.test(c.tipo)) artef += q;
+      if (r.has('contromagia')) contro += q;
+      if (r.has('rimozione')) rim += q;
+      if (r.has('pesca') || r.has('cerca')) cercaPesca += q;
+      if (r.has('tassa')) tasse += q;
+    });
+    const cmc = totNon ? somma / totNon : 2;
+    if (contro >= 4 && creature >= 8) return 'tempo';
+    if (contro + rim >= 10 && creature <= 10) return 'controllo';
+    if (creature >= 14 && cmc <= 2.6) return 'aggro';
+    if (tasse >= 4 || artef >= totNon * 0.5) return 'prison';
+    if (cercaPesca >= 10) return 'combo';
+    return 'altro';
+  }
+  function profiloMio() {
+    const m = LC.mazzo();
+    if (!ARCH || !m) return null;
+    const id = riconosci(m);
+    if (id) { const A = ARCH.mazzi[id]; return Object.assign({ id, nome: A.nome, tipo: A.tipo, riconosciuto: true, velocita: A.velocita }, A.mano); }
+    const tipo = deduciTipo(m), T = ARCH.tipi[tipo];
+    return Object.assign({ id: null, nome: 'Il tuo mazzo', tipo, riconosciuto: false, velocita: tipo === 'aggro' ? 3 : (tipo === 'controllo' ? 1 : 2) }, T);
+  }
+
   /* ---------- Rapporto fra due mazzi (dal punto di vista del primo) ---------- */
   function rapporto(a, b) {
     if (!a) return null;
@@ -80,7 +111,8 @@
   }
 
   function costruisci(a, b) {
-    const A = a ? ARCH.mazzi[a] : { nome: 'Il tuo mazzo', tipo: 'altro', velocita: 2 };
+    const pm = a ? null : profiloMio();
+    const A = a ? ARCH.mazzi[a] : { nome: 'Il tuo mazzo', tipo: pm ? pm.tipo : 'altro', velocita: pm ? pm.velocita : 2 };
     const B = ARCH.mazzi[b];
     const esito = rapporto(a, b);
     const sc = scontroScritto(a, b);
@@ -122,7 +154,8 @@
 
   /* ---------- Qualita' delle carte di una mano (usata da js/mano.js) ---------- */
   function qualita(mano, archId, controId) {
-    const A = archId && ARCH ? ARCH.mazzi[archId] : null;
+    const pm = archId ? null : profiloMio();
+    const A = archId && ARCH ? ARCH.mazzi[archId] : (pm ? { tipo: pm.tipo, chiave: [] } : null);
     const non = mano.filter(c => !c.terra);
     const tag = c => ruoliCarta(c.card);
     const conta = f => non.filter(c => f(tag(c), c)).length;
@@ -149,6 +182,10 @@
       } else if (A.tipo === 'controllo') {
         punti = (inter ? 2 : 0) + (cerca ? 1 : 0) + (veloci ? .5 : 0);
         if (!inter) righe.push('Senza rimozioni ne\' contromagie ti manca la difesa.');
+      } else if (A.tipo === 'prison') {
+        const tass = conta(r => r.has('tassa') || r.has('contromagia'));
+        punti = (chiave.length ? 1.5 : 0) + (tass ? 1 : 0) + (veloci ? .5 : 0) + (minacce ? .5 : 0);
+        if (A.chiave.length && !chiave.length && !tass) righe.push('Nessuna carta che rallenta l\'avversario: il tuo mazzo vive di quelle.');
       } else if (A.tipo === 'tempo') {
         punti = (veloci ? 1.5 : 0) + (inter ? 1 : 0) + (minacce ? .5 : 0) + (cerca ? .5 : 0);
         if (!veloci || !inter) righe.push('Il tempo vive di creatura economica piu\' interazione: qui ne manca una delle due.');
@@ -286,5 +323,5 @@
   document.addEventListener('lc:sezione', async () => { if (LC.sezione() === 'meta') { await carica(); disegna(); } });
   document.addEventListener('lc:mazzo', () => { if (LC.sezione() === 'meta' && META) disegna(); });
 
-  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
+  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, profiloMio, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
 })();

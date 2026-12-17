@@ -191,6 +191,7 @@ const Simula = (() => {
     const m7 = per7.map(a => media(a.map(d => d.m7)));
     const verdetto = (v, rif) => v >= rif * 1.05 ? 'si' : (v >= rif * 0.95 ? 'forse' : 'no');   // 'forse' = quasi pari a un mulligan
     const keep7 = per7.map(a => a.length >= 40 ? verdetto(media(a.map(d => d.m7)), avg6) : (a.length ? 'no' : null));
+    if (keep7[1] === 'si') keep7[1] = 'forse';   // una sola terra e' sempre un rischio: al massimo "dipende"
     const p6 = per6.map(a => a.length / N);
     const m6k = per6.map(a => media(a.map(d => d.m6)));
     const keep6 = per6.map(a => a.length >= 40 ? verdetto(media(a.map(d => d.m6)), avg5) : (a.length ? 'no' : null));

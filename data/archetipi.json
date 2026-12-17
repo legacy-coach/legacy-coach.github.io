@@ -22,7 +22,20 @@
           "t": "Bridge from Below riempie il tavolo di zombie dal cimitero."
         }
       ],
-      "piano": "Riempie il cimitero e mette in gioco grosse creature a costo ridotto nei primi turni."
+      "piano": "Riempie il cimitero e mette in gioco grosse creature a costo ridotto nei primi turni.",
+      "mano": {
+        "obiettivo": "riempire il cimitero e mettere in gioco Hogaak (o altre creature dal cimitero) entro il turno 2-3",
+        "tieni": [
+          "Carte che riempiono il cimitero o mettono in gioco subito una creatura",
+          "Hogaak o i pezzi per giocarlo presto",
+          "2-3 terre bastano: il mazzo ne gioca poche"
+        ],
+        "mulligan": [
+          "Una mano di sole terre o quasi, senza carte che riempiono il cimitero",
+          "Carte che servono solo dopo il turno 4"
+        ],
+        "terre": "2-3"
+      }
     },
     "sneak": {
       "nome": "Sneak and Show",
@@ -57,7 +70,20 @@
           "t": "Force of Will protegge la combo."
         }
       ],
-      "piano": "Mette in gioco un gigante (Emrakul, Griselbrand) al turno 2-3 con Show and Tell o Sneak Attack."
+      "piano": "Mette in gioco un gigante (Emrakul, Griselbrand) al turno 2-3 con Show and Tell o Sneak Attack.",
+      "mano": {
+        "obiettivo": "mettere in gioco il gigante (Emrakul, Griselbrand) al turno 2-3 con Show and Tell o Sneak Attack",
+        "tieni": [
+          "Show and Tell o Sneak Attack, insieme al gigante o al modo di averlo",
+          "Una protezione (Force of Will) o carte per cercare i pezzi (Brainstorm)",
+          "I colori giusti per la combo"
+        ],
+        "mulligan": [
+          "Nessun pezzo della combo e nessun modo di cercarli",
+          "Solo giganti senza il modo di metterli in gioco"
+        ],
+        "terre": "2-3"
+      }
     },
     "reanimator": {
       "nome": "Reanimator",
@@ -94,7 +120,20 @@
           "t": "Griselbrand e' il mostro che pesca molte carte."
         }
       ],
-      "piano": "Butta un mostro enorme nel cimitero e lo rianima subito."
+      "piano": "Butta un mostro enorme nel cimitero e lo rianima subito.",
+      "mano": {
+        "obiettivo": "mettere un mostro enorme nel cimitero e rianimarlo entro il turno 2-3",
+        "tieni": [
+          "Un modo per buttare il mostro nel cimitero e una carta che lo rianima",
+          "Il mostro e la rianimazione nella stessa mano",
+          "Terre dei colori giusti: servono pochi mana, ma i colori contano"
+        ],
+        "mulligan": [
+          "Solo rianimazioni senza un mostro (o viceversa)",
+          "Mano senza modo di mettere il mostro nel cimitero"
+        ],
+        "terre": "2-3"
+      }
     },
     "lands": {
       "nome": "Lands",
@@ -126,7 +165,20 @@
           "t": "Wasteland distrugge le terre speciali dell'avversario."
         }
       ],
-      "piano": "Mazzo di terre speciali che blocca l'avversario e crea una creatura 20/20."
+      "piano": "Mazzo di terre speciali che blocca l'avversario e crea una creatura 20/20.",
+      "mano": {
+        "obiettivo": "mettere insieme Dark Depths e Thespian's Stage (la creatura 20/20) e rallentare l'avversario con Wasteland e Port",
+        "tieni": [
+          "Terre speciali in buon numero: il mazzo e' fatto quasi solo di terre",
+          "I pezzi della combo (Dark Depths, Thespian's Stage) o il modo di trovarli",
+          "Un modo per sopravvivere ai primi turni"
+        ],
+        "mulligan": [
+          "Nessun pezzo della combo e nessun modo di disturbare l'avversario",
+          "Mano di terre tutte uguali senza un piano"
+        ],
+        "terre": "3-5"
+      }
     },
     "boros": {
       "nome": "Boros",
@@ -158,7 +210,20 @@
           "t": "Swords to Plowshares e' la rimozione che costa 1."
         }
       ],
-      "piano": "Creature veloci rosso-bianche sostenute da bruciature."
+      "piano": "Creature veloci rosso-bianche sostenute da bruciature.",
+      "mano": {
+        "obiettivo": "attaccare presto con creature e finire con le bruciature",
+        "tieni": [
+          "Una creatura da giocare al turno 1 o 2",
+          "2-3 terre e giocate economiche",
+          "Una bruciatura o una rimozione per togliere chi ti blocca"
+        ],
+        "mulligan": [
+          "Mano lenta, con carte da 3 mana o piu' e nessuna partenza",
+          "Una mano di sole terre"
+        ],
+        "terre": "2-3"
+      }
     },
     "doomsday": {
       "nome": "Doomsday",
@@ -189,7 +254,20 @@
           "t": "Brainstorm migliora la mano a costo 1."
         }
       ],
-      "piano": "Con Doomsday prepara una pila di 5 carte e vince in un colpo."
+      "piano": "Con Doomsday prepara una pila di 5 carte e vince in un colpo.",
+      "mano": {
+        "obiettivo": "arrivare a Doomsday con una protezione e una carta che vince (Thassa's Oracle)",
+        "tieni": [
+          "Doomsday o il modo di trovarlo",
+          "Una protezione (Force of Will o una contromagia)",
+          "Il mana blu e nero che servono"
+        ],
+        "mulligan": [
+          "Nessun Doomsday e nessun modo di cercarlo",
+          "Nessuna protezione per la combo"
+        ],
+        "terre": "3"
+      }
     },
     "blink": {
       "nome": "Azorius Blink",
@@ -220,7 +298,20 @@
           "t": "Force of Will ferma la magia importante."
         }
       ],
-      "piano": "Controllo bianco-blu: rimozioni, contromagie e creature con effetti che riusa."
+      "piano": "Controllo bianco-blu: rimozioni, contromagie e creature con effetti che riusa.",
+      "mano": {
+        "obiettivo": "controllare la partita con rimozioni e contromagie, poi vincere con creature che riusa",
+        "tieni": [
+          "Almeno una rimozione o contromagia economica",
+          "3 terre, anche dei due colori",
+          "Creature con un effetto utile quando entrano in gioco"
+        ],
+        "mulligan": [
+          "Nessuna interazione",
+          "Solo creature care senza modo di difenderti"
+        ],
+        "terre": "3-4"
+      }
     },
     "aluren": {
       "nome": "Aluren",
@@ -247,7 +338,20 @@
           "t": "Imperial Recruiter cerca i pezzi della combo."
         }
       ],
-      "piano": "Combo con creature a costo basso: con Aluren le ripete tutte gratis."
+      "piano": "Combo con creature a costo basso: con Aluren le ripete tutte gratis.",
+      "mano": {
+        "obiettivo": "mettere in gioco Aluren avendo in mano le creature giuste, e ripetere i loro effetti gratis",
+        "tieni": [
+          "Aluren e almeno due creature economiche",
+          "Il modo di trovare i pezzi mancanti (Imperial Recruiter)",
+          "Il mana per giocare Aluren"
+        ],
+        "mulligan": [
+          "Nessun Aluren e nessun modo di cercarlo",
+          "Solo creature senza il pezzo che avvia la combo"
+        ],
+        "terre": "3"
+      }
     },
     "dt": {
       "nome": "Death & Taxes",
@@ -280,7 +384,21 @@
           "t": "Aether Vial fa giocare le creature senza mana colorato."
         }
       ],
-      "piano": "Creature bianche piccole e veloci con 'tasse' che rallentano l'avversario."
+      "piano": "Creature bianche piccole e veloci con 'tasse' che rallentano l'avversario.",
+      "mano": {
+        "obiettivo": "giocare creature economiche al turno 1-2, rallentare l'avversario con Thalia, Port e Wasteland e arrivare a Batterskull",
+        "tieni": [
+          "Una creatura al turno 1 o 2 (Mother of Runes, Thalia, Stoneforge)",
+          "Stoneforge con almeno due terre",
+          "Wasteland o Rishadan Port insieme a una creatura"
+        ],
+        "mulligan": [
+          "Una mano di sole carte care (Batterskull, Kaldra) senza partenza",
+          "Tre o piu' terre ma nessuna creatura",
+          "Senza terre bianche"
+        ],
+        "terre": "2-3"
+      }
     },
     "dimir": {
       "nome": "Dimir Tempo",
@@ -316,7 +434,20 @@
           "t": "Brainstorm migliora la mano a costo 1."
         }
       ],
-      "piano": "Blu-nero: creature economiche, scarto e contromagie per restare davanti."
+      "piano": "Blu-nero: creature economiche, scarto e contromagie per restare davanti.",
+      "mano": {
+        "obiettivo": "giocare una creatura economica insieme a scarto e contromagie, restare davanti e chiudere con la minaccia grossa",
+        "tieni": [
+          "Una creatura economica (Bowmasters o simile)",
+          "Una contromagia gratuita o uno scarto",
+          "2-3 terre"
+        ],
+        "mulligan": [
+          "Nessuna giocata nei primi due turni",
+          "Mano di sole carte costose"
+        ],
+        "terre": "2-3"
+      }
     },
     "tron": {
       "nome": "Tron",
@@ -348,7 +479,20 @@
           "t": "Wurmcoil Engine e' una grossa creatura difficile da eliminare."
         }
       ],
-      "piano": "Mette insieme le tre terre Urza per avere molto mana e giocare carte enormi."
+      "piano": "Mette insieme le tre terre Urza per avere molto mana e giocare carte enormi.",
+      "mano": {
+        "obiettivo": "mettere insieme le tre terre Urza (Tower, Mine, Power Plant) e giocare carte enormi",
+        "tieni": [
+          "Due delle tre terre Urza",
+          "Carte grosse da giocare quando hai molto mana",
+          "Il modo di trovare la terra che manca"
+        ],
+        "mulligan": [
+          "Nessuna terra Urza e nessun modo di cercarla",
+          "Solo carte care senza mana per giocarle"
+        ],
+        "terre": "3-4"
+      }
     },
     "eldrazi": {
       "nome": "Eldrazi Stompy",
@@ -376,7 +520,20 @@
           "t": "Chalice of the Void ferma le magie con quel costo."
         }
       ],
-      "piano": "Creature grosse incolori giocate presto, con carte che disturbano l'avversario (Chalice, Thought-Knot Seer)."
+      "piano": "Creature grosse incolori giocate presto, con carte che disturbano l'avversario (Chalice, Thought-Knot Seer).",
+      "mano": {
+        "obiettivo": "giocare presto creature grosse incolori con Eldrazi Temple e disturbare con Chalice e Thought-Knot Seer",
+        "tieni": [
+          "Eldrazi Temple o altre terre che danno molto mana incolore",
+          "Una creatura grossa al turno 2-3",
+          "Chalice of the Void al turno 1 o 2"
+        ],
+        "mulligan": [
+          "Mano lenta senza mana incolore veloce",
+          "Una mano di sole terre"
+        ],
+        "terre": "2-3"
+      }
     },
     "uwx": {
       "nome": "UWx Control",
@@ -400,7 +557,20 @@
           "t": "Jace, the Mind Sculptor da' vantaggio di carte se non viene attaccato."
         }
       ],
-      "piano": "Controllo bianco-blu: contromagie e rimozioni fino a quando puo' vincere con poche carte."
+      "piano": "Controllo bianco-blu: contromagie e rimozioni fino a quando puo' vincere con poche carte.",
+      "mano": {
+        "obiettivo": "tenere l'avversario sotto controllo con rimozioni e contromagie e vincere con poche carte",
+        "tieni": [
+          "Interazione economica (rimozione, contromagia)",
+          "3 terre dei due colori",
+          "Una carta che pesca (Brainstorm) per migliorare la mano"
+        ],
+        "mulligan": [
+          "Nessuna interazione",
+          "Solo carte costose"
+        ],
+        "terre": "3-4"
+      }
     },
     "mud": {
       "nome": "MUD (artefatti)",
@@ -453,7 +623,20 @@
           "t": "Grim Monolith da' mana extra per le carte grosse."
         }
       ],
-      "piano": "Mazzo di artefatti (stile MUD): parte con molto mana incolore e rallenta l'avversario con Trinisphere, Chalice e Lodestone Golem, poi gioca creature enormi."
+      "piano": "Mazzo di artefatti (stile MUD): parte con molto mana incolore e rallenta l'avversario con Trinisphere, Chalice e Lodestone Golem, poi gioca creature enormi.",
+      "mano": {
+        "obiettivo": "partire velocissimo con terre da 2 mana (Ancient Tomb, City of Traitors) e giocare Trinisphere, Chalice o Lodestone Golem al turno 1-2, poi creature enormi",
+        "tieni": [
+          "Una terra da 2 mana e una carta che rallenta l'avversario (Trinisphere, Chalice, Lodestone)",
+          "Metalworker o Grim Monolith per avere molto mana",
+          "2-3 terre, anche incolori"
+        ],
+        "mulligan": [
+          "Solo carte molto care (Colossus, Titan) senza mana veloce",
+          "Nessuna terra che dia mana incolore"
+        ],
+        "terre": "2-3"
+      }
     }
   },
   "rapporti": {
@@ -574,6 +757,82 @@
       "tron": "E",
       "eldrazi": "E",
       "uwx": "E"
+    }
+  },
+  "tipi": {
+    "aggro": {
+      "obiettivo": "attaccare presto con creature economiche e finire la partita prima che l'avversario si organizzi",
+      "tieni": [
+        "Una giocata al turno 1 o 2",
+        "2-3 terre",
+        "Una carta per togliere chi ti blocca"
+      ],
+      "mulligan": [
+        "Mano lenta con carte da 3 mana o piu' e nessuna partenza",
+        "Una mano di sole terre"
+      ],
+      "terre": "2-3"
+    },
+    "combo": {
+      "obiettivo": "mettere insieme i pezzi della combo il prima possibile e proteggerla",
+      "tieni": [
+        "Un pezzo della combo e il modo di trovare gli altri",
+        "Una protezione (contromagia o scarto)"
+      ],
+      "mulligan": [
+        "Nessun pezzo della combo e nessun modo di cercarli"
+      ],
+      "terre": "2-3"
+    },
+    "controllo": {
+      "obiettivo": "controllare la partita con rimozioni e contromagie e vincere piu' avanti",
+      "tieni": [
+        "Almeno una carta di interazione economica",
+        "3 terre",
+        "Una carta che pesca"
+      ],
+      "mulligan": [
+        "Nessuna interazione",
+        "Solo carte molto costose"
+      ],
+      "terre": "3-4"
+    },
+    "tempo": {
+      "obiettivo": "giocare una creatura economica e proteggerla con contromagie e scarto, restando sempre un passo avanti",
+      "tieni": [
+        "Una creatura economica",
+        "Una contromagia o uno scarto",
+        "2-3 terre"
+      ],
+      "mulligan": [
+        "Nessuna giocata nei primi due turni"
+      ],
+      "terre": "2-3"
+    },
+    "prison": {
+      "obiettivo": "rallentare l'avversario con carte che gli complicano il gioco e poi vincere con quello che resta",
+      "tieni": [
+        "Una carta che rallenta l'avversario",
+        "Il mana per giocarla presto",
+        "Una minaccia o un modo di vincere"
+      ],
+      "mulligan": [
+        "Nessuna carta che rallenta l'avversario",
+        "Solo carte molto costose"
+      ],
+      "terre": "2-4"
+    },
+    "altro": {
+      "obiettivo": "giocare le carte migliori del mazzo nei tempi giusti",
+      "tieni": [
+        "Le terre giuste per giocare le tue carte",
+        "Almeno una giocata nei primi turni"
+      ],
+      "mulligan": [
+        "Troppe o troppo poche terre",
+        "Nessuna carta giocabile nei primi turni"
+      ],
+      "terre": "2-4"
     }
   }
 }

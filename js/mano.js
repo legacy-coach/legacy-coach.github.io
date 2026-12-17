@@ -11,6 +11,7 @@
   const S = { inizia: true, risultato: null, firma: '', token: 0, errore: '', mano: [], mazzo: [], mull: 0, fondo: new Set(), prova: null };
   let timer = 0;
 
+  const TIPI_IT = { aggro: 'aggressivo', combo: 'combo', controllo: 'controllo', tempo: 'tempo', prison: 'blocco (rallenta l\'avversario)', altro: 'generico' };
   const COLORI = { W: 'bianco', U: 'blu', B: 'nero', R: 'rosso', G: 'verde' };
 
   function carteMazzo() { const m = LC.mazzo(); return m ? m.main : []; }
@@ -88,6 +89,11 @@
     r.keep7.forEach((v, k) => { if (v === 'si') si.push(k); else if (v === 'forse') forse.push(k); });
     const range = a => a.length ? (a.length === 1 ? `${a[0]}` : `${a[0]}–${a[a.length - 1]}`) : '';
     const punti = [];
+    const pm = window.Meta && Meta.pronto() ? Meta.profiloMio() : null;
+    if (pm) {
+      punti.push(pm.riconosciuto ? `Il tuo mazzo, <b>${esc(pm.nome)}</b>, vuole ${esc(pm.obiettivo)}.` : `Non lo riconosco fra i mazzi del meta: dalle carte direi che e' un mazzo di stile <b>${esc(TIPI_IT[pm.tipo] || pm.tipo)}</b>, che vuole ${esc(pm.obiettivo)}.`);
+      punti.push(`Per questo la mano ideale ha circa <b>${esc(pm.terre)} terre</b> e le carte giuste per partire (vedi sotto).`);
+    }
     punti.push(`Con <b>${r.nTerre} terre su ${r.carte} carte</b> ricevi in media <b>${nm(r.terreMedie)} terre</b> nella mano iniziale.`);
     if (si.length) punti.push(`Tieni le mani con <b>${range(si)} terre</b>${forse.length ? ` (con ${range(forse)} dipende dalle carte)` : ''}. Sono il <b>${pc(r.pKeep7)}</b> delle mani: nel ${pc(1 - r.pKeep7)} dei casi conviene il mulligan, e solo nel ${pc(r.pMull5, 1)} dei casi ti ritrovi a 5 carte.`);
     punti.push(`Se tieni, la terra al turno 3 c'è nel <b>${pc(r.terreTurno[2])}</b> dei casi e al turno 4 nel <b>${pc(r.terreTurno[3])}</b>. Giochi qualcosa già al turno 2 nel <b>${pc(r.giochiT2)}</b> delle mani.`);
@@ -95,6 +101,14 @@
       if (r.pipQuota[c] >= 0.15 && r.fonti[c] < 8) punti.push(`<span class="no">Attenzione al ${COLORI[c]}</span>: molte carte lo richiedono ma hai solo <b>${r.fonti[c]}</b> terre che lo producono.`);
     });
     return punti.map(p => `<li>${p}</li>`).join('');
+  }
+
+  function criteri() {
+    const pm = window.Meta && Meta.pronto() ? Meta.profiloMio() : null;
+    if (!pm) return '';
+    const lista = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    return `<p class="nota">${pm.riconosciuto ? esc(pm.nome) + ': ' : ''}cosa conta nella mano iniziale del tuo mazzo.${pm.riconosciuto ? '' : ' (Stile dedotto dalle carte: ' + esc(TIPI_IT[pm.tipo] || pm.tipo) + ')'}</p>
+      <div class="sb-colonne"><div><span class="sb-etichetta su">Tieni se hai</span>${lista(pm.tieni)}</div><div><span class="sb-etichetta giu">Mulligan se hai</span>${lista(pm.mulligan)}</div></div>`;
   }
 
   function disegna() {
@@ -112,7 +126,7 @@
     radice.innerHTML = intestazione() + `
       <div class="cornice blocco"><h3>In breve</h3><ul class="breve">${riassunto(r)}</ul></div>
       <div class="mano-griglia">
-        <div class="cornice blocco"><h3>Quando tenere la mano</h3><p class="nota">Per ogni numero di terre nelle prime 7 carte: conviene tenere o rifare la mano?</p>${righeK}</div>
+        <div class="cornice blocco"><h3>Quando tenere la mano</h3>${criteri()}<h4 class="sotto-titolo">Per numero di terre</h4><p class="nota">Nelle prime 7 carte: quante terre servono perche' il tuo mazzo parta bene?</p>${righeK}</div>
         <div>
           <div class="cornice blocco"><h3>La terra, turno per turno</h3><p class="nota">Se tieni la mano, quante volte hai una terra da giocare a ogni turno.</p>${turni}</div>
           <div class="cornice blocco"><h3>Colori</h3><p class="nota">Quante terre producono il colore, e quanta parte delle tue carte lo chiede.</p><div class="colori">${colori}</div></div>
