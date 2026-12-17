@@ -119,7 +119,7 @@
         </div>
       </div>
       <div class="cornice blocco" id="blocco-prova"></div>
-      <p class="nota nota-limite">Stima da ${r.prove.toLocaleString('it-IT')} partite simulate. Il simulatore conosce solo terre e costo di mana, non cosa fanno le carte: per esempio non sa che Aether Vial o Stoneforge Mystic cambiano il valore di una mano. Usa questi numeri come base e poi ragiona sulla mano che hai.</p>`;
+      <p class="nota nota-limite">Come sono fatti i giudizi. <b>Terre e mana:</b> vengono da ${r.prove.toLocaleString('it-IT')} partite simulate, che contano solo terre e costo di mana. <b>Giudizio sulle carte</b> (buone, nella media, deboli): lo ricavo dal testo delle carte (rimozioni, contromagie, minacce, giocate veloci…) e dai pezzi chiave del tuo mazzo, con regole semplici. Non simulo come si gioca davvero la partita, quindi le interazioni particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire. Usali come base e poi ragiona sulla mano che hai.</p>`;
     disegnaProva();
   }
 
