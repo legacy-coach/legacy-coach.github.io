@@ -503,6 +503,13 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
 .dettagli > summary h3 { margin: 0; }
 .dettagli > summary .apri { color: var(--oro-chiaro); font-size: .9rem; white-space: nowrap; }
 .dettagli > summary .apri::after { content: " ▾"; }
+
+.pillole-side { display: flex; flex-wrap: wrap; gap: .4rem; margin: .4rem 0 .8rem; }
+.pillola-side { font: inherit; font-size: .88rem; color: var(--testo); background: transparent; border: 1px solid var(--bordo, rgba(200,170,100,.4)); border-radius: 999px; padding: .3rem .7rem; cursor: pointer; min-height: 2.2rem; }
+.pillola-side b { color: var(--oro-chiaro); margin-right: .15rem; }
+.pillola-side.p-entra { border-color: var(--si, #4caf7a); }
+.pillola-side.p-esce { border-color: rgba(200,170,100,.4); }
+.pillola-side:active { transform: scale(.97); }
 .dettagli[open] > summary .apri::after { content: " ▴"; }
 .dettagli[open] > summary { margin-bottom: .6rem; }
 .interno { margin-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--linea) 60%, transparent); padding-top: .6rem; }

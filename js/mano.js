@@ -8,13 +8,49 @@
   const pc = (x, d = 0) => (x * 100).toFixed(d).replace('.', ',') + '%';
   const nm = x => x.toFixed(1).replace('.', ',');
 
-  const S = { inizia: true, risultato: null, firma: '', token: 0, errore: '', mano: [], mazzo: [], mull: 0, fondo: new Set(), prova: null };
+  const S = { inizia: true, risultato: null, firma: '', token: 0, errore: '', mano: [], mazzo: [], mull: 0, fondo: new Set(), prova: null, delta: {}, sideAperto: false };
   let timer = 0;
 
   const TIPI_IT = { aggro: 'aggressivo', combo: 'combo', controllo: 'controllo', tempo: 'tempo', prison: 'blocco (rallenta l\'avversario)', altro: 'generico' };
   const COLORI = { W: 'bianco', U: 'blu', B: 'nero', R: 'rosso', G: 'verde' };
 
-  function carteMazzo() { const m = LC.mazzo(); return m ? m.main : []; }
+  /* Mazzo "effettivo": quello salvato + i cambi fatti qui (provvisori: il mazzo salvato NON cambia) */
+  const nCambi = () => Object.values(S.delta).reduce((t, n) => t + Math.abs(n), 0) / 2;
+  function mazzoEffettivo() {
+    const m = LC.mazzo();
+    if (!m) return null;
+    if (!Object.keys(S.delta).length) return m;
+    const per = (lista, segno) => {
+      const mappa = new Map();
+      lista.forEach(x => { const e = mappa.get(x.c.nome); if (e) e.q += x.q; else mappa.set(x.c.nome, { c: x.c, q: x.q }); });
+      return mappa;
+    };
+    const main = per(m.main), side = per(m.side);
+    Object.keys(S.delta).forEach(n => {
+      const d = S.delta[n];
+      const inM = main.get(n), inS = side.get(n);
+      const carta = (inM || inS).c;
+      const q0 = inM ? inM.q : 0, s0 = inS ? inS.q : 0;
+      main.set(n, { c: carta, q: q0 + d }); side.set(n, { c: carta, q: s0 - d });
+    });
+    const lista = mp => [...mp.values()].filter(x => x.q > 0);
+    return Object.assign({}, m, { main: lista(main), side: lista(side) });
+  }
+  function carteMazzo() { const m = mazzoEffettivo(); return m ? m.main : []; }
+  function applicaMeta() { if (window.Meta) Meta.imposta(Object.keys(S.delta).length ? mazzoEffettivo() : null); }
+  function sposta(nome, verso) {    // verso: +1 = dalla side al mazzo, -1 = dal mazzo alla side
+    const m = LC.mazzo(); if (!m) return false;
+    const q = (l) => l.filter(x => x.c.nome === nome).reduce((t, x) => t + x.q, 0);
+    const d = (S.delta[nome] || 0) + verso;
+    if (q(m.main) + d < 0 || q(m.side) - d < 0) return false;
+    if (d === 0) delete S.delta[nome]; else S.delta[nome] = d;
+    return true;
+  }
+  function cambiato() {
+    applicaMeta(); S.prova = null;
+    disegnaSide();
+    clearTimeout(timer); timer = setTimeout(avvia, 700);
+  }
   function totale(carte) { return carte.reduce((t, x) => t + x.q, 0); }
 
   /* ---------- Quando ricalcolare ---------- */
@@ -25,9 +61,9 @@
     if (!attiva()) return;
     timer = setTimeout(avvia, 450);
   }
-  document.addEventListener('lc:sezione', pianifica);
-  document.addEventListener('lc:mazzo', () => { S.prova = null; pianifica(); });
-  document.addEventListener('lc:avversario', () => { if (attiva() && S.risultato) disegnaProva(); });
+  document.addEventListener('lc:sezione', () => { if (!attiva()) { if (window.Meta) Meta.imposta(null); } else applicaMeta(); pianifica(); });
+  document.addEventListener('lc:mazzo', () => { S.delta = {}; applicaMeta(); S.prova = null; pianifica(); });
+  document.addEventListener('lc:avversario', () => { if (attiva() && S.risultato) { disegnaProva(); disegnaSide(); } });
 
   async function avvia() {
     if (window.Meta) await Meta.carica();
@@ -37,7 +73,9 @@
     if (totale(carte) < 40) { S.risultato = null; S.firma = ''; disegnaVuoto(totale(carte)); return; }
     const token = ++S.token;
     S.firma = '';
-    radice.innerHTML = intestazione() + `<div class="cornice calcolo"><p>Sto simulando 30.000 partite del tuo mazzo…</p><div class="progresso"><div id="barra-calcolo" style="width:0%"></div></div></div>`;
+    const prv = $('#blocco-prova');
+    if (S.risultato && prv) prv.innerHTML = '<h3>Prova una mano</h3><p class="nota">Ricalcolo il mazzo con i tuoi cambi…</p><div class="progresso"><div id="barra-calcolo" style="width:0%"></div></div>';
+    else radice.innerHTML = intestazione() + `<div class="cornice calcolo"><p>Sto simulando 30.000 partite del tuo mazzo…</p><div class="progresso"><div id="barra-calcolo" style="width:0%"></div></div></div>`;
     try {
       const r = await Simula.analizza(carte, {
         prove: 30000, inizia: S.inizia,
@@ -123,6 +161,7 @@
 
     radice.innerHTML = intestazione() + `
       <div class="cornice blocco" id="blocco-prova"></div>
+      <details class="cornice blocco dettagli" id="blocco-side"${S.sideAperto || Object.keys(S.delta).length ? ' open' : ''}></details>
       <details class="cornice blocco dettagli"><summary><h3>In breve: cosa vuole il tuo mazzo</h3><span class="apri">Apri</span></summary><ul class="breve">${riassunto(r)}</ul></details>
       <details class="cornice blocco dettagli"><summary><h3>Quando tenere la mano</h3><span class="apri">Approfondisci</span></summary>
         ${criteri()}
@@ -134,6 +173,37 @@
       </details>
       <p class="nota nota-limite">Come ragiona il giudizio: prima guarda terre e costo delle carte (con migliaia di partite provate al computer), poi legge cosa fa ogni carta e cosa gioca l'avversario che scegli. Non gioca davvero la partita, quindi le interazioni molto particolari possono sfuggire: usalo come base e ragiona sulla mano che hai.</p>`;
     disegnaProva();
+    disegnaSide();
+  }
+
+  /* ---------- Sideboard: cambia il mazzo per provare le mani dopo il sideboard ---------- */
+  function pill(nome, q, az, cls) { return `<button type="button" class="pillola-side ${cls}" data-mano="${az}" data-n="${esc(nome)}"><b>${q}</b> ${esc(nome)}</button>`; }
+  function disegnaSide() {
+    const box = $('#blocco-side');
+    if (!box) return;
+    const m = LC.mazzo(); if (!m) { box.innerHTML = ''; return; }
+    const e = mazzoEffettivo();
+    const tot = l => l.reduce((t, x) => t + x.q, 0);
+    const contro = window.Meta && Meta.pronto() ? Meta.avversario() : null;
+    const piano = contro ? Meta.pianoSideboard(contro) : null;
+    const nome = contro ? Meta.profilo(contro).nome : '';
+    const conta = a => { const o = {}; a.forEach(n => { o[n] = (o[n] || 0) + 1; }); return Object.keys(o).map(n => `${o[n]} ${n}`); };
+    let consigli;
+    if (!contro) consigli = '<p class="nota">Scegli un avversario sopra ("Contro chi giochi?") e ti propongo cosa cambiare.</p>';
+    else if (!piano || !piano.entra.length) consigli = `<p class="nota">Contro ${esc(nome)} non vedo nel tuo sideboard carte che valga la pena portare dentro.</p>`;
+    else consigli = `<div class="sb-colonne"><div><span class="sb-etichetta su">Entra contro ${esc(nome)}</span><ul>${conta(piano.entra).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><span class="sb-etichetta giu">Esce</span><ul>${conta(piano.esce).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div><p class="nota"><span class="no">Da verificare.</span> Proposta automatica dal testo delle carte, non da dati di partite.</p><div class="riga-bottoni sinistra"><button class="btn btn-oro" data-mano="applica">Applica questi cambi</button></div>`;
+    const nsum = tot(e.main), nor = tot(m.main);
+    const avvisoN = nsum !== nor ? `<p class="nota"><span class="no">Il mazzo ora ha ${nsum} carte (prima ${nor}).</span></p>` : '';
+    const mainH = e.main.slice().sort((a, b) => (a.c.cmc || 0) - (b.c.cmc || 0) || a.c.nome.localeCompare(b.c.nome)).map(x => pill(x.c.nome, x.q, 'esce', 'p-esce')).join('');
+    const sideH = e.side.map(x => pill(x.c.nome, x.q, 'entra', 'p-entra')).join('') || '<p class="nota">Il sideboard è vuoto.</p>';
+    const n = nCambi();
+    box.innerHTML = `<summary><h3>Dopo il sideboard: cambia il mazzo</h3><span class="apri">${n ? n + (n === 1 ? ' cambio' : ' cambi') : 'Apri'}</span></summary>
+      <p class="nota">Per provare le mani come nelle partite 2 e 3. Il mazzo salvato non cambia.</p>
+      ${consigli}
+      <h4 class="sotto-titolo">Dal sideboard al mazzo (tocca per portarne dentro una)</h4><div class="pillole-side">${sideH}</div>
+      <h4 class="sotto-titolo">Dal mazzo al sideboard (tocca per toglierne una)</h4><div class="pillole-side">${mainH}</div>
+      ${avvisoN}
+      ${n ? '<div class="riga-bottoni sinistra"><button class="btn" data-mano="ripristina">Torna al mazzo originale</button></div>' : ''}`;
   }
 
   /* ---------- Mano da pescare ---------- */
@@ -221,10 +291,18 @@
       </div>`;
   }
 
+  document.addEventListener('toggle', ev => { if (ev.target.id === 'blocco-side') S.sideAperto = ev.target.open; }, true);
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-mano]');
     if (!b) return;
     const az = b.dataset.mano;
+    if (az === 'entra' || az === 'esce') { if (sposta(b.dataset.n, az === 'entra' ? 1 : -1)) cambiato(); return; }
+    if (az === 'ripristina') { S.delta = {}; cambiato(); return; }
+    if (az === 'applica') {
+      const p = window.Meta && Meta.pianoSideboard(Meta.avversario());
+      if (p) { S.delta = {}; p.entra.forEach(n => sposta(n, 1)); p.esce.forEach(n => sposta(n, -1)); cambiato(); }
+      return;
+    }
     if (az === 'inizia') {
       S.inizia = b.dataset.v === '1';
       S.firma = ''; S.prova = null;

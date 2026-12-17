@@ -34,7 +34,9 @@
     });
     return migliore;
   }
-  const mioMazzo = () => riconosci(LC.mazzo());
+  let SOST = null;                                   // mazzo modificato (provato in Mano di prova), se c'e'
+  const mazzoCorr = () => SOST || LC.mazzo();
+  const mioMazzo = () => riconosci(mazzoCorr());
 
   /* ---------- Cosa fa una carta (letto dal testo di Scryfall) ---------- */
   function ruoliCarta(c) {
@@ -81,7 +83,7 @@
     return 'altro';
   }
   function profiloMio() {
-    const m = LC.mazzo();
+    const m = mazzoCorr();
     if (!ARCH || !m) return null;
     const id = riconosci(m);
     if (id) { const A = ARCH.mazzi[id]; return Object.assign({ id, nome: A.nome, tipo: A.tipo, riconosciuto: true, velocita: A.velocita }, A.mano); }
@@ -152,6 +154,30 @@
     return { esito, perche, cerca, mulligan, entra, esce, senzaMazzo: false, nota: 'Stima automatica dallo stile dei due mazzi e dal testo delle tue carte: non viene da dati di partite. Da verificare con un giocatore esperto.', fonte: null, scritto: false };
   }
 
+  /* ---------- Cambi consigliati dal sideboard contro un avversario (ad ogni carta che entra ne esce una) ---------- */
+  function pianoSideboard(contro) {
+    const m = LC.mazzo();
+    if (!m || !ARCH || !contro || !ARCH.mazzi[contro]) return null;
+    const mio = riconosci(m);
+    const s = costruisci(mio, contro);
+    const sideQ = {}, mainQ = {};
+    m.side.forEach(x => { sideQ[x.c.nome] = (sideQ[x.c.nome] || 0) + x.q; });
+    m.main.forEach(x => { mainQ[x.c.nome] = (mainQ[x.c.nome] || 0) + x.q; });
+    const entra = [], esce = [];
+    (s.entra || []).forEach(n => { for (let i = 0; i < (sideQ[n] || 0); i++) entra.push(n); });
+    (s.esce || []).forEach(n => { for (let i = 0; i < (mainQ[n] || 0); i++) esce.push(n); });
+    if (esce.length < entra.length) {      // servono altre uscite: le carte piu' care che non sono pezzi chiave
+      const chiave = new Set(mio ? ARCH.mazzi[mio].chiave.map(k => k.n) : []);
+      const cand = m.main.filter(x => !/land/i.test(x.c.tipo) && !chiave.has(x.c.nome) && !esce.includes(x.c.nome)).sort((a, b) => (b.c.cmc || 0) - (a.c.cmc || 0));
+      for (const x of cand) {
+        for (let i = 0; i < x.q && esce.length < entra.length; i++) esce.push(x.c.nome);
+        if (esce.length >= entra.length) break;
+      }
+    }
+    const n = Math.min(entra.length, esce.length);
+    return { entra: entra.slice(0, n), esce: esce.slice(0, n), nota: s.nota || '', scritto: !!s.scritto };
+  }
+
   /* ---------- Come lavorano insieme le carte della mano ---------- */
   function sinergie(mano, archId) {
     const out = [], usate = new Set();
@@ -192,7 +218,7 @@
     usate = usate || new Set();
     const pm = archId ? null : profiloMio();
     const A = archId && ARCH ? ARCH.mazzi[archId] : (pm ? { tipo: pm.tipo, chiave: [] } : null);
-    const m = LC.mazzo();
+    const m = mazzoCorr();
     const main = m ? m.main : [];
     const nelMazzo = f => main.reduce((t, x) => t + (f(ruoliCarta(x.c)) ? x.q : 0), 0);
     const non = mano.filter(c => !c.terra);
@@ -320,11 +346,13 @@
     return `<div class="dettaglio-testa"><div><span class="dettaglio-sopra">Avversario</span><h3>${esc(B.nome)}</h3></div>${badge}</div>
       <p class="nota-piano">${esc(B.piano)}</p>
       <div class="schede-consigli">
-        ${blocco('Perché', punti(s.perche))}
         ${blocco('Cosa cercare', punti(s.cerca))}
-        ${blocco('Mulligan', punti(s.mulligan))}
         ${blocco('Sideboard', sb)}
       </div>
+      <details class="interno"><summary>Perché e mulligan</summary><div class="schede-consigli">
+        ${blocco('Perché', punti(s.perche))}
+        ${blocco('Mulligan', punti(s.mulligan))}
+      </div></details>
       <p class="nota">${s.nota ? '<span class="no">Da verificare.</span> ' + esc(s.nota) : ''}${fonte}${!s.scritto || s.fonte ? '' : ' Stima mia, senza fonte esterna.'}</p>`;
   }
 
@@ -339,13 +367,15 @@
       <p class="aiuto">Cosa si gioca adesso (dicembre 2026) e come affrontarlo.</p></div></div>
       <div class="cornice blocco"><h3>${esc(m ? m.nome : 'Il tuo mazzo')} contro il meta</h3>
         <p class="nota">${nota}</p>
-        <p class="nota"><b>Come leggere:</b> favorevole / equilibrato / sfavorevole sono <b>stime</b>, non percentuali di vittoria. Dove c'è scritto "da verificare" il consiglio è una mia idea, non ancora controllata.</p>
         <p class="etichetta-gruppo">Scegli l'avversario (dal più giocato)</p>${tendina('meta', contro, false)}
         <div class="dettaglio" id="dettaglio-meta">${dettaglio(mio, contro)}</div>
       </div>
-      <div class="cornice blocco"><h3>I mazzi più giocati</h3><p class="nota">${esc(META.avviso)}</p>${elencoMeta()}
-      <p class="nota"><b>Ban recenti:</b> ${esc(META.ban)}</p>
-      <p class="nota">Fonti: ${META.fonti.filter(f => ['titan', 'decks', 'ewe', 'nexus'].includes(f.id)).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(' · ')}</p></div>`;
+      <details class="cornice blocco dettagli"><summary><h3>Come leggere questi consigli</h3><span class="apri">Apri</span></summary>
+        <p class="nota">Favorevole / equilibrato / sfavorevole sono <b>stime</b>, non percentuali di vittoria. Dove c'è scritto "da verificare" il consiglio è una mia idea, non ancora controllata.</p>
+        <p class="nota">${esc(META.avviso)}</p></details>
+      <details class="cornice blocco dettagli"><summary><h3>I mazzi più giocati</h3><span class="apri">Apri</span></summary>${elencoMeta()}
+        <p class="nota"><b>Ban recenti:</b> ${esc(META.ban)}</p>
+        <p class="nota">Fonti: ${META.fonti.filter(f => ['titan', 'decks', 'ewe', 'nexus'].includes(f.id)).map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a>`).join(' · ')}</p></details>`;
   }
 
   document.addEventListener('click', ev => {
@@ -367,5 +397,5 @@
   document.addEventListener('lc:sezione', async () => { if (LC.sezione() === 'meta') { await carica(); disegna(); } });
   document.addEventListener('lc:mazzo', () => { if (LC.sezione() === 'meta' && META) disegna(); });
 
-  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, profiloMio, sinergie, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
+  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, profiloMio, sinergie, pianoSideboard, imposta: m => { SOST = m || null; }, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
 })();
