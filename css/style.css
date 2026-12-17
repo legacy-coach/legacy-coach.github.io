@@ -379,7 +379,10 @@ html[data-theme="light"] .pillola { background: rgba(255, 255, 255, .6); }
 .pillola:hover { border-color: var(--oro); }
 #imp-anteprima { max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; padding-right: .3rem; }
 /* Anteprima dell'importazione: la finestra occupa lo spazio e la lista prende tutto quello che resta (niente scorrimento della pagina) */
-.dlg-largo[open].passo2 { display: flex; flex-direction: column; height: min(92dvh, 56rem); overflow: hidden; }
+.dlg-largo[open] { display: flex; flex-direction: column; height: min(92dvh, 56rem); overflow: hidden; }
+#imp-passo1:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#imp-passo1 #imp-testo { flex: 1; min-height: 6rem; resize: none; }
+#imp-passo1 .aiuto, #imp-passo1 .riga-bottoni, #imp-passo1 .esito { flex: none; }
 #imp-passo2:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #imp-passo2 #imp-anteprima { flex: 1; min-height: 0; max-height: none; }
 #imp-passo2 .etichetta-campo, #imp-passo2 .campo, #imp-passo2 .riga-bottoni { flex: none; }
@@ -530,8 +533,14 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
   .dlg .riga-bottoni.inversa { flex-direction: column; }
   .dlg .riga-bottoni.sinistra { flex-direction: column; }
   .dlg .riga-bottoni .btn { width: 100%; }
-  .dlg-largo[open].passo2 { height: 94dvh; padding: 1rem; }
-  .dlg-largo.passo2 .titolo-sezione { font-size: 1.15rem; margin: 0 2.8rem .3rem 0; }
+  .dlg-largo[open] { height: 94dvh; padding: 1rem; }
+  #imp-passo1 .aiuto { font-size: .88rem; margin: 0 0 .5rem; }
+  .dlg #imp-passo1 .riga-bottoni { margin-top: .5rem; }
+  .dlg #imp-passo1 .riga-bottoni .btn { min-height: 2.7rem; }
+  .dlg #imp-passo1 .riga-bottoni.sinistra .nota { display: none; }
+  .dlg #imp-passo1 .riga-bottoni:last-child { display: grid; grid-template-columns: 1fr 1fr; }
+  .dlg #imp-passo1 .riga-bottoni:last-child .btn-oro { order: 2; }
+  .dlg-largo .titolo-sezione { font-size: 1.1rem; margin: 0 3rem .4rem 0; }
   #imp-anteprima { padding-right: .2rem; }
   #imp-anteprima .riassunto { font-size: 1rem; margin: 0 0 .4rem; }
   #imp-anteprima .titolo-gruppo.piccolo { margin: .6rem 0 .3rem; }

@@ -424,6 +424,7 @@
 
   async function importaLeggi() {
     const esito = $('#imp-esito'), btn = $('#btn-importa-leggi');
+    if (btn.disabled) return;
     const testo = $('#imp-testo').value;
     if (!testo.trim()) { esito.textContent = 'Incolla una lista oppure scegli un file.'; return; }
     const bk = leggiBackup(testo);
@@ -483,6 +484,11 @@
     const fuori = imp.sconosciute.length;
     avviso((aggiungi ? 'Carte aggiunte al mazzo.' : 'Mazzo creato.') + (fuori ? ` Righe lasciate fuori: ${fuori}.` : ''));
   }
+
+  // Se incolli del testo la lista parte da sola: niente da cercare e premere.
+  document.addEventListener('paste', ev => {
+    if (ev.target && ev.target.id === 'imp-testo') setTimeout(() => { if (($('#imp-testo').value || '').trim().length > 8 && !$('#imp-passo1').hidden) importaLeggi(); }, 150);
+  });
 
   async function leggiFile(file) {
     if (!file) return;
