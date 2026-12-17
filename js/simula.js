@@ -27,7 +27,7 @@ const Simula = (() => {
   function manaProdotto(c) {
     const t = String(c.testo || '');
     const m = t.match(/\{T\}[^:\n]*:\s*Add ([^.\n]*)/i);
-    if (!m) return { n: 1, colori: [] };
+    if (!m) return { n: /\bLand\b/.test(c.tipo) ? 1 : 0, colori: [] };      // solo le terre danno mana di base: un artefatto senza "Add" non e' una roccia
     const clausola = m[1];
     const simboli = (clausola.match(/\{[WUBRGC]\}/g) || []).map(x => x[1]);
     if (/ or |any color|any one color/i.test(clausola) || !simboli.length) return { n: simboli.length ? 1 : 1, colori: simboli.length ? simboli : ['C'] };

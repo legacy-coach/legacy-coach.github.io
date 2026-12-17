@@ -152,6 +152,39 @@
     return { esito, perche, cerca, mulligan, entra, esce, senzaMazzo: false, nota: 'Stima automatica dallo stile dei due mazzi e dal testo delle tue carte: non viene da dati di partite. Da verificare con un giocatore esperto.', fonte: null, scritto: false };
   }
 
+  /* ---------- Come lavorano insieme le carte della mano ---------- */
+  function sinergie(mano, archId) {
+    const out = [], usate = new Set();
+    const nomi = new Set(mano.map(c => c.nome));
+    const k = mano.filter(c => c.terra).length;
+    const A = archId && ARCH ? ARCH.mazzi[archId] : null;
+    const ha = req => (Array.isArray(req) ? req.some(n => nomi.has(n)) : nomi.has(req));
+    ((A && A.sinergie) || []).forEach(sy => {
+      if (!sy.serve.every(ha)) return;
+      if (sy.terre && k < sy.terre) return;
+      if (sy.serveAltra === 'bianca' && !mano.some(c => !c.terra && c.nome !== 'Solitude' && (c.card.colori || []).includes('W'))) return;
+      if (sy.altriArtefatti) {
+        const n = mano.filter(c => /Artifact/.test(c.card.tipo) && c.nome !== sy.serve[0]).length;
+        if (n < sy.altriArtefatti) return;
+      }
+      out.push(sy.testo);
+      sy.serve.forEach(r => [].concat(r).forEach(n => usate.add(n)));
+    });
+    // Regole valide per qualsiasi mazzo: terre da 2 mana e artefatti che danno mana
+    const non = mano.filter(c => !c.terra);
+    const doppia = mano.find(c => c.terra && c.mana >= 2 && !usate.has(c.nome));
+    if (doppia) {
+      const x = non.find(c => c.tot >= 2 && c.tot <= 2 && !usate.has(c.nome));
+      if (x) { out.push(`${doppia.nome} da' 2 mana: giochi ${x.nome} gia' al turno 1.`); usate.add(doppia.nome); usate.add(x.nome); }
+    }
+    const rocca = non.find(c => c.roccia && !usate.has(c.nome));
+    if (rocca) {
+      const x = non.find(c => !c.roccia && c.tot >= 4 && !usate.has(c.nome));
+      if (x) { out.push(`${rocca.nome} da' mana in piu': ${x.nome} la giochi un turno prima.`); usate.add(rocca.nome); usate.add(x.nome); }
+    }
+    return { righe: out.slice(0, 3), usate };
+  }
+
   /* ---------- Qualita' delle carte di una mano (usata da js/mano.js) ---------- */
   function qualita(mano, archId, controId) {
     const pm = archId ? null : profiloMio();
@@ -323,5 +356,5 @@
   document.addEventListener('lc:sezione', async () => { if (LC.sezione() === 'meta') { await carica(); disegna(); } });
   document.addEventListener('lc:mazzo', () => { if (LC.sezione() === 'meta' && META) disegna(); });
 
-  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, profiloMio, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
+  window.Meta = { carica, archetipo: () => mioMazzo(), avversario, tendina, profilo: id => (ARCH && ARCH.mazzi[id]) || null, profiloMio, sinergie, qualita, ruoliCarta, pronto: () => !!(META && ARCH) };
 })();

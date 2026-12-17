@@ -83,7 +83,29 @@
           "Solo giganti senza il modo di metterli in gioco"
         ],
         "terre": "2-3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Show and Tell",
+            [
+              "Emrakul, the Aeons Torn",
+              "Griselbrand"
+            ]
+          ],
+          "testo": "Show and Tell con un gigante in mano: lo metti in gioco al turno 2-3. E' la combo."
+        },
+        {
+          "serve": [
+            "Sneak Attack",
+            [
+              "Emrakul, the Aeons Torn",
+              "Griselbrand"
+            ]
+          ],
+          "testo": "Sneak Attack con un gigante in mano: lo metti in gioco attaccando e vinci in fretta."
+        }
+      ]
     },
     "reanimator": {
       "nome": "Reanimator",
@@ -133,7 +155,34 @@
           "Mano senza modo di mettere il mostro nel cimitero"
         ],
         "terre": "2-3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            [
+              "Entomb",
+              "Exhume"
+            ],
+            [
+              "Reanimate",
+              "Animate Dead",
+              "Exhume"
+            ]
+          ],
+          "testo": "Entomb mette il mostro nel cimitero e una rianimazione lo riporta in gioco: la combo e' completa."
+        },
+        {
+          "serve": [
+            "Griselbrand",
+            [
+              "Reanimate",
+              "Animate Dead",
+              "Exhume"
+            ]
+          ],
+          "testo": "Griselbrand in mano insieme a una rianimazione: serve solo un modo per metterlo nel cimitero (scartarlo)."
+        }
+      ]
     },
     "lands": {
       "nome": "Lands",
@@ -178,7 +227,16 @@
           "Mano di terre tutte uguali senza un piano"
         ],
         "terre": "3-5"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Dark Depths",
+            "Thespian's Stage"
+          ],
+          "testo": "Thespian's Stage copia Dark Depths e crea Marit Lage, un 20/20 volante che non puo' essere distrutto."
+        }
+      ]
     },
     "boros": {
       "nome": "Boros",
@@ -267,7 +325,23 @@
           "Nessuna protezione per la combo"
         ],
         "terre": "3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Doomsday",
+            "Thassa's Oracle"
+          ],
+          "testo": "Doomsday insieme a Thassa's Oracle: dopo Doomsday la pila di 5 carte e Thassa's Oracle vincono la partita."
+        },
+        {
+          "serve": [
+            "Doomsday",
+            "Force of Will"
+          ],
+          "testo": "Doomsday con Force of Will: hai la protezione per la combo."
+        }
+      ]
     },
     "blink": {
       "nome": "Azorius Blink",
@@ -311,7 +385,16 @@
           "Solo creature care senza modo di difenderti"
         ],
         "terre": "3-4"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Ephemerate",
+            "Solitude"
+          ],
+          "testo": "Ephemerate su Solitude: rimuovi una seconda creatura con lo stesso effetto."
+        }
+      ]
     },
     "aluren": {
       "nome": "Aluren",
@@ -351,7 +434,19 @@
           "Solo creature senza il pezzo che avvia la combo"
         ],
         "terre": "3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Aluren",
+            [
+              "Cavern Harpy",
+              "Imperial Recruiter"
+            ]
+          ],
+          "testo": "Aluren con Cavern Harpy o Imperial Recruiter: con Aluren in gioco le giochi gratis e ripeti i loro effetti."
+        }
+      ]
     },
     "dt": {
       "nome": "Death & Taxes",
@@ -398,7 +493,70 @@
           "Senza terre bianche"
         ],
         "terre": "2-3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Stoneforge Mystic"
+          ],
+          "terre": 2,
+          "testo": "Stoneforge Mystic con 2 terre: al turno 2 la giochi, al turno 3 cerchi e metti in gioco Batterskull senza pagarla. Una creatura che da' vita e resiste alle rimozioni."
+        },
+        {
+          "serve": [
+            "Aether Vial",
+            [
+              "Mother of Runes",
+              "Thalia, Guardian of Thraben",
+              "Stoneforge Mystic",
+              "Phelia, Exuberant Shepherd",
+              "White Orchid Phantom",
+              "Recruiter of the Guard",
+              "Flickerwisp",
+              "Skyclave Apparition",
+              "Loran of the Third Path"
+            ]
+          ],
+          "testo": "Aether Vial al turno 1: al turno 2 metti in gioco una creatura da 1 mana e al 3 una da 2, gratis e senza che l'avversario possa fermarla con una contromagia."
+        },
+        {
+          "serve": [
+            "Mother of Runes",
+            [
+              "Thalia, Guardian of Thraben",
+              "Stoneforge Mystic",
+              "Recruiter of the Guard",
+              "Skyclave Apparition",
+              "Flickerwisp"
+            ]
+          ],
+          "testo": "Mother of Runes protegge le altre creature dalle rimozioni: gioca lei per prima, cosi' Thalia o Stoneforge sopravvivono."
+        },
+        {
+          "serve": [
+            "Thalia, Guardian of Thraben",
+            [
+              "Wasteland",
+              "Rishadan Port"
+            ]
+          ],
+          "testo": "Thalia insieme a Wasteland o Port: rallenti le sue magie e gli togli le terre. E' il piano del mazzo."
+        },
+        {
+          "serve": [
+            "Solitude"
+          ],
+          "serveAltra": "bianca",
+          "testo": "Solitude si puo' giocare gratis scartando un'altra carta bianca: rimuovi una creatura senza spendere mana."
+        },
+        {
+          "serve": [
+            "Karakas",
+            "Thalia, Guardian of Thraben"
+          ],
+          "testo": "Karakas puo' rimandare in mano Thalia se l'avversario cerca di toglierla."
+        }
+      ]
     },
     "dimir": {
       "nome": "Dimir Tempo",
@@ -492,7 +650,17 @@
           "Solo carte care senza mana per giocarle"
         ],
         "terre": "3-4"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            "Urza's Tower",
+            "Urza's Mine",
+            "Urza's Power Plant"
+          ],
+          "testo": "Le tre terre Urza insieme: arrivi a 7 mana al turno 3."
+        }
+      ]
     },
     "eldrazi": {
       "nome": "Eldrazi Stompy",
@@ -636,7 +804,61 @@
           "Nessuna terra che dia mana incolore"
         ],
         "terre": "2-3"
-      }
+      },
+      "sinergie": [
+        {
+          "serve": [
+            [
+              "Ancient Tomb",
+              "City of Traitors"
+            ],
+            "Chalice of the Void"
+          ],
+          "testo": "Ancient Tomb o City of Traitors da' 2 mana: giochi Chalice of the Void gia' al turno 1 (a 1 ferma le sue carte da 1 mana)."
+        },
+        {
+          "serve": [
+            "Ancient Tomb",
+            "City of Traitors"
+          ],
+          "testo": "Ancient Tomb + City of Traitors fanno 4 mana al turno 2: puoi giocare Lodestone Golem o una carta da 4 un turno prima del normale."
+        },
+        {
+          "serve": [
+            [
+              "Ancient Tomb",
+              "City of Traitors"
+            ],
+            "Grim Monolith"
+          ],
+          "testo": "Una terra da 2 mana e Grim Monolith: al turno 1 giochi Monolith, al turno 2 hai tanto mana per una carta grossa."
+        },
+        {
+          "serve": [
+            [
+              "Ancient Tomb",
+              "City of Traitors"
+            ],
+            "Trinisphere"
+          ],
+          "terre": 2,
+          "testo": "Trinisphere costa 3: con una terra da 2 mana e un'altra terra la giochi al turno 2, e ogni sua magia costera' almeno 3."
+        },
+        {
+          "serve": [
+            "Metalworker"
+          ],
+          "altriArtefatti": 1,
+          "testo": "Metalworker rivela gli artefatti che hai in mano e fa 2 mana per ognuno: con altri artefatti in mano da' molto mana."
+        },
+        {
+          "serve": [
+            "Kuldotha Forgemaster"
+          ],
+          "altriArtefatti": 2,
+          "testo": "Kuldotha Forgemaster sacrifica due altri artefatti e mette in gioco un artefatto grosso dal mazzo (per esempio Blightsteel Colossus o Wurmcoil Engine)."
+        }
+      ]
     }
   },
   "rapporti": {
