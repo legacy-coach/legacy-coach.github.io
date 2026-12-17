@@ -213,6 +213,18 @@
         }
       ],
       "idea": "Creature grosse incolori giocate presto."
+    },
+    {
+      "id": "mud",
+      "nome": "MUD (artefatti)",
+      "quote": [
+        {
+          "f": "decks",
+          "v": null,
+          "nota": "quota non trovata"
+        }
+      ],
+      "idea": "Artefatti con molto mana incolore e carte che rallentano l'avversario."
     }
   ],
   "mazzo_esempio": {

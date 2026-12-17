@@ -51,7 +51,7 @@
     if (/add \{|add (one|two|three) mana/.test(t) && !terra) r.add('mana');
     if (/destroy all|each creature|all creatures/.test(t) && /(destroy|damage|exile)/.test(t)) r.add('sweeper');
     if (/graveyard/.test(t) && /(exile|can't|cannot|instead)/.test(t)) r.add('hate-cimitero');
-    if (/(spells|abilities).*cost \{?\d\}? more|cost \{?\d\}? more to (cast|activate)/.test(t)) r.add('tassa');
+    if (/(spells|abilities).*cost \{?\d\}? more|cost \{?\d\}? more to (cast|activate)|would cost less than/.test(t)) r.add('tassa');
     if (tipo.includes('creature') || tipo.includes('planeswalker') || (tipo.includes('equipment') && /(\+\d|living weapon|create)/.test(t))) r.add('minaccia');
     if ((c.cmc || 0) <= 2 && !r.has('terra')) r.add('veloce');
     if ((c.cmc || 0) >= 5) r.add('cara');

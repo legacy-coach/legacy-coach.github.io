@@ -401,6 +401,59 @@
         }
       ],
       "piano": "Controllo bianco-blu: contromagie e rimozioni fino a quando puo' vincere con poche carte."
+    },
+    "mud": {
+      "nome": "MUD (artefatti)",
+      "tipo": "prison",
+      "velocita": 3,
+      "cimitero": false,
+      "blu": false,
+      "combo": false,
+      "firma": [
+        "Lodestone Golem",
+        "Metalworker",
+        "Trinisphere",
+        "Chalice of the Void",
+        "Kuldotha Forgemaster",
+        "Ancient Tomb",
+        "City of Traitors",
+        "Grim Monolith"
+      ],
+      "chiave": [
+        {
+          "n": "Trinisphere",
+          "t": "Trinisphere fa costare almeno 3 mana ogni magia dell'avversario: se la giochi al turno 1 e' devastante."
+        },
+        {
+          "n": "Chalice of the Void",
+          "t": "Chalice of the Void ferma le magie con quel costo: scegli bene il numero."
+        },
+        {
+          "n": "Lodestone Golem",
+          "t": "Lodestone Golem rallenta le magie non-artefatto dell'avversario ed e' una creatura grossa."
+        },
+        {
+          "n": "Metalworker",
+          "t": "Metalworker da' molto mana con gli artefatti che hai in mano."
+        },
+        {
+          "n": "Kuldotha Forgemaster",
+          "t": "Kuldotha Forgemaster cerca un artefatto grosso sacrificando altri artefatti."
+        },
+        {
+          "n": "Ancient Tomb",
+          "t": "Ancient Tomb da' 2 mana incolore: permette partenze velocissime."
+        },
+        {
+          "n": "City of Traitors",
+          "t": "City of Traitors da' 2 mana incolore subito, ma va sacrificata se giochi un'altra terra."
+        },
+        {
+          "n": "Grim Monolith",
+          "t": "Grim Monolith da' mana extra per le carte grosse."
+        }
+      ],
+      "piano": "Mazzo di artefatti (stile MUD): parte con molto mana incolore e rallenta l'avversario con Trinisphere, Chalice e Lodestone Golem, poi gioca creature enormi."
     }
   },
   "rapporti": {
@@ -506,6 +559,21 @@
       "aluren": "E",
       "dt": "E",
       "dimir": "E"
+    },
+    "mud": {
+      "hogaak": "S",
+      "sneak": "F",
+      "reanimator": "E",
+      "lands": "E",
+      "boros": "E",
+      "doomsday": "F",
+      "blink": "E",
+      "aluren": "F",
+      "dt": "E",
+      "dimir": "E",
+      "tron": "E",
+      "eldrazi": "E",
+      "uwx": "E"
     }
   }
 }
