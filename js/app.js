@@ -327,10 +327,53 @@
         <p class="scheda-tipo">${esc(c.tipo)}</p>
         <div class="scheda-oracolo">${c.testo.split('\n').map(r => r === '//' ? '<hr>' : `<p>${conSimboli(r)}</p>`).join('')}</div>
         <p class="stato">${leg}</p>
+        <div id="stampa-scheda"></div>
         <div class="contatori" id="contatori-scheda"></div>
         <p class="nota"><a href="${esc(c.scryfall)}" target="_blank" rel="noopener">Apri su Scryfall</a></p>
       </div></div>`;
     aggiornaScheda();
+    caricaStampe();
+  }
+
+  /* ---------- Scelta dell'espansione (stampa) della carta, per le carte del mazzo aperto ---------- */
+  const cacheStampe = new Map();
+  const nomeStampa = x => `${x.nomeSet || x.set.toUpperCase()} (${x.set.toUpperCase()}) · ${(x.data || '').slice(0, 4) || '?'} · n. ${x.numero}`;
+  async function caricaStampe() {
+    const box = $('#stampa-scheda');
+    const c = dati(schedaId), m = mazzoAttivo();
+    if (!box || !c || !m || !m.carte.some(e => e.id === schedaId)) { if (box) box.innerHTML = ''; return; }
+    const id = schedaId;
+    const frontale = c.nome.split(' // ')[0];
+    box.innerHTML = '<p class="nota">Cerco le espansioni di questa carta…</p>';
+    let lista = cacheStampe.get(frontale);
+    if (!lista) {
+      try { lista = await Scryfall.stampe(frontale); } catch (e) { lista = null; }
+      if (lista && lista.length) cacheStampe.set(frontale, lista);
+    }
+    if (id !== schedaId || !$('#stampa-scheda')) return;
+    if (!lista || !lista.length) { $('#stampa-scheda').innerHTML = '<p class="nota">Non riesco a caricare le espansioni (controlla la connessione).</p>'; return; }
+    lista.forEach(x => { if (!S.carte[x.id]) visti.set(x.id, x); });
+    const att = lista.find(x => x.id === id) || c;
+    $('#stampa-scheda').innerHTML = `<p class="etichetta-gruppo">Espansione della carta</p>
+      <div class="tendina" data-tendina="stampa"><button type="button" class="tendina-bottone" aria-haspopup="listbox" aria-expanded="false"><span class="t-nome">${esc(nomeStampa(att))}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="tendina-lista" role="listbox" hidden>${lista.map(x => `<li role="option" aria-selected="${x.id === id}"><button type="button" data-azione="stampa" data-id="${esc(x.id)}"><span class="t-nome">${esc(nomeStampa(x))}</span></button></li>`).join('')}</ul></div>
+      <p class="nota">La prima della lista è l'espansione originale. Cambia solo l'immagine: il mazzo resta lo stesso.</p>`;
+    const sel = $('#stampa-scheda [aria-selected="true"]');
+    if (sel) { /* resta in cima: la lista si apre sulla scelta al tocco */ }
+  }
+
+  function cambiaStampa(nuovoId) {
+    const m = mazzoAttivo(), nuova = dati(nuovoId);
+    if (!m || !nuova || nuovoId === schedaId) return;
+    const vecchio = schedaId;
+    m.carte.filter(e => e.id === vecchio).forEach(e => {
+      const gia = m.carte.find(x => x !== e && x.id === nuovoId && !!x.side === !!e.side);
+      if (gia) { gia.q += e.q; m.carte.splice(m.carte.indexOf(e), 1); } else e.id = nuovoId;
+    });
+    S.carte[nuovoId] = nuova;
+    salvaTutto(); rendiMazzo(); aggiornaContatori();
+    schedaId = nuovoId; schedaFaccia = 0;
+    disegnaScheda();
   }
 
   function aggiornaScheda() {
@@ -626,6 +669,7 @@
     apri: b => apriScheda(b.dataset.id),
     piu: b => cambia(b.dataset.id, b.dataset.side === '1', 1),
     meno: b => cambia(b.dataset.id, b.dataset.side === '1', -1),
+    stampa: b => cambiaStampa(b.dataset.id),
     gira: () => { schedaFaccia = (schedaFaccia + 1) % (dati(schedaId).immagini.length); disegnaScheda(); },
     chiudi: b => { const d = b.closest('dialog'); if (d) d.close(); },
     tema: () => applicaTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'),

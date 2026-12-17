@@ -627,3 +627,5 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
   .blocco .sb-colonne { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
   .pro-contro { grid-template-columns: minmax(0, 1fr); }
 }
+
+#stampa-scheda .tendina-lista { max-height: 13rem; }

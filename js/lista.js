@@ -168,7 +168,7 @@ const Lista = (() => {
       idx.set(`${c.set}/${c.numero}`.toLowerCase(), c);
       [c.nome, frontale(c.nome)].forEach(n => { const k = 'n:' + nm(n); if (!idx.has(k)) idx.set(k, c); });
     };
-    note.forEach(aggiungi);
+    note.forEach(c => idx.set(`${c.set}/${c.numero}`.toLowerCase(), c));   // le carte gia' note valgono solo con set e numero: senza, serve la stampa originale
     const conId = e => e.nome || (e.set && e.num);
     const trova = e => {
       if (e.set && e.num) {                 // set e numero valgono solo se il nome della carta e' lo stesso
@@ -201,7 +201,15 @@ const Lista = (() => {
         ids.push(perSet ? { set: e.set, collector_number: e.num } : { name: frontale(e.nome) });
       });
       if (!ids.length) return;
-      (await Scryfall.collezione(ids)).carte.forEach(aggiungi);
+      const soloNomi = ids.filter(x => x.name), perSet = ids.filter(x => !x.name);
+      let altri = perSet;
+      if (soloNomi.length) {                       // senza espansione indicata: prima stampa (espansione originale)
+        let vecchie = [];
+        try { vecchie = await Scryfall.piuVecchie(soloNomi.map(x => x.name)); } catch (e) { vecchie = []; }
+        vecchie.forEach(aggiungi);
+        altri = altri.concat(soloNomi.filter(x => !trova({ nome: x.name })));
+      }
+      if (altri.length) (await Scryfall.collezione(altri)).carte.forEach(aggiungi);
     }
     const plausibile = n => n && /\p{L}{3}/u.test(n) && n.length <= 60 && n.split(' ').length <= 11 && !/\d{4,}/.test(n);
 

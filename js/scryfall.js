@@ -59,7 +59,9 @@ const Scryfall = (() => {
       produce: c.produced_mana || [],
       legacy: (c.legalities && c.legalities.legacy) || '?',
       immagini: immagini(c).map(i => ({ piccola: i.small, normale: i.normal })),
-      scryfall: c.scryfall_uri
+      scryfall: c.scryfall_uri,
+      nomeSet: c.set_name || '',
+      data: c.released_at || ''
     };
   }
 
@@ -100,5 +102,38 @@ const Scryfall = (() => {
     return { carte, nonTrovate };
   }
 
-  return { cerca, collezione, fuzzy, italiano, riduci };
+  const pulito = n => String(n).replace(/["\\]/g, '');
+
+  /* La stampa PIU' VECCHIA (espansione originale) di ogni carta, dato il nome. 15 nomi per richiesta.
+     Ritorna le carte trovate: quelle che mancano (carte solo digitali, nomi strani) vanno cercate in altro modo. */
+  async function piuVecchie(nomi) {
+    const out = [];
+    for (let i = 0; i < nomi.length; i += 15) {
+      const q = '(' + nomi.slice(i, i + 15).map(n => `!"${pulito(n)}"`).join(' or ') + ') game:paper -is:promo prefer:oldest';
+      let url = `${BASE}/cards/search?q=${encodeURIComponent(q)}&unique=cards`;
+      for (let pag = 0; url && pag < 3; pag++) {
+        const j = await richiesta(url, { headers: { Accept: 'application/json' } });
+        if (!j) break;
+        out.push(...j.data.map(riduci));
+        url = j.has_more ? j.next_page : null;
+      }
+    }
+    return out;
+  }
+
+  /* Tutte le stampe di una carta (dalla piu' vecchia), per scegliere l'espansione. */
+  async function stampe(nome) {
+    const q = `!"${pulito(nome)}" game:paper`;
+    let url = `${BASE}/cards/search?q=${encodeURIComponent(q)}&unique=prints&order=released&dir=asc`;
+    const out = [];
+    for (let pag = 0; url && pag < 4; pag++) {
+      const j = await richiesta(url, { headers: { Accept: 'application/json' } });
+      if (!j) break;
+      out.push(...j.data.map(riduci));
+      url = j.has_more ? j.next_page : null;
+    }
+    return out;
+  }
+
+  return { cerca, collezione, piuVecchie, stampe, fuzzy, italiano, riduci };
 })();
