@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Legacy Coach</title>
+<meta name="description" content="Costruisci il tuo mazzo di Magic Legacy, vedi le carte vere e preparati al meta.">
+<meta name="theme-color" content="#0b0a12">
+<script>try{var t=localStorage.getItem('lc.tema');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="icone/ruota.svg">
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body data-vista="mazzo">
+<div class="sfondo" aria-hidden="true"></div>
+
+<header class="testata">
+  <a class="logo" href="./" aria-label="Legacy Coach, pagina iniziale">
+    <svg class="ruota" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>
+      <path d="M50 16 L82.3 39.5 L70 77.5 L30 77.5 L17.7 39.5 Z" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <circle cx="50" cy="20" r="11" fill="#f8f6d8" stroke="currentColor" stroke-width="2"/>
+      <circle cx="78.5" cy="40.7" r="11" fill="#0e68ab" stroke="currentColor" stroke-width="2"/>
+      <circle cx="67.6" cy="74.3" r="11" fill="#2a1d14" stroke="currentColor" stroke-width="2"/>
+      <circle cx="32.4" cy="74.3" r="11" fill="#d3202a" stroke="currentColor" stroke-width="2"/>
+      <circle cx="21.5" cy="40.7" r="11" fill="#00733e" stroke="currentColor" stroke-width="2"/>
+    </svg>
+    <span class="logo-testo"><b>Legacy</b> Coach</span>
+  </a>
+  <nav class="azioni-testata" aria-label="Azioni principali">
+    <button class="btn" id="btn-mazzi" data-azione="mazzi">Mazzi</button>
+    <button class="btn-icona" id="btn-tema" data-azione="tema" aria-label="Cambia tema chiaro o scuro">
+      <svg class="ic-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>
+      <svg class="ic-sole" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>
+    </button>
+  </nav>
+</header>
+
+<main class="contenuto">
+  <section class="intestazione-mazzo">
+    <div class="titolo-mazzo">
+      <p class="etichetta">Il tuo mazzo · Legacy</p>
+      <h1 id="nome-mazzo">Mazzo</h1>
+    </div>
+    <div class="azioni-mazzo">
+      <button class="btn" data-azione="rinomina">Rinomina</button>
+      <button class="btn" data-azione="importa">Importa</button>
+      <button class="btn" data-azione="copia">Copia lista</button>
+      <button class="btn btn-oro" data-azione="nuovo">Nuovo mazzo</button>
+    </div>
+  </section>
+
+  <div class="schede" role="tablist" aria-label="Scegli cosa vedere">
+    <button role="tab" data-vai="mazzo" aria-selected="true">Il mazzo</button>
+    <button role="tab" data-vai="cerca" aria-selected="false">Aggiungi carte</button>
+  </div>
+
+  <div class="area">
+    <section class="pannello-mazzo" id="pannello-mazzo" aria-label="Il mazzo">
+      <div class="statistiche" id="statistiche"></div>
+      <div id="mazzo"></div>
+    </section>
+
+    <aside class="pannello-cerca cornice" id="pannello-cerca" aria-label="Cerca carte">
+      <div class="cerca-interno">
+      <h2 class="titolo-sezione">Tutte le carte di Legacy</h2>
+      <div class="campo-cerca">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Scrivi il nome di una carta…" autocomplete="off" enterkeyhint="search" aria-label="Cerca una carta per nome">
+      </div>
+      <p class="aiuto" id="aiuto-cerca">Cerchi solo tra le carte legali in Legacy. Puoi anche usare i filtri qui sotto.</p>
+      <div class="chips" id="chips-colori" aria-label="Filtra per colore"></div>
+      <div class="chips" id="chips-tipi" aria-label="Filtra per tipo"></div>
+      <div class="esito" id="esito-cerca" role="status"></div>
+      <div class="risultati" id="risultati"></div>
+      <button class="btn mostra-altre" id="btn-altre" data-azione="altre" hidden>Mostra altre carte</button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="piede">
+  <p>Legacy Coach è un progetto gratuito e non ufficiale. Dati e immagini delle carte da <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>.
+  Magic: The Gathering e le sue carte sono di Wizards of the Coast.</p>
+</footer>
+
+<dialog class="dlg dlg-carta" id="dlg-carta">
+  <button class="chiudi" data-azione="chiudi" aria-label="Chiudi">×</button>
+  <div id="scheda"></div>
+</dialog>
+
+<dialog class="dlg" id="dlg-mazzi">
+  <button class="chiudi" data-azione="chiudi" aria-label="Chiudi">×</button>
+  <h2 class="titolo-sezione">I miei mazzi</h2>
+  <p class="aiuto">I mazzi restano salvati in questo telefono o computer, solo qui.</p>
+  <ul class="lista-mazzi" id="lista-mazzi"></ul>
+  <div class="riga-bottoni"><button class="btn btn-oro" data-azione="nuovo">Nuovo mazzo</button></div>
+</dialog>
+
+<dialog class="dlg" id="dlg-importa">
+  <button class="chiudi" data-azione="chiudi" aria-label="Chiudi">×</button>
+  <h2 class="titolo-sezione">Importa una lista</h2>
+  <p class="aiuto">Incolla la lista da Arena, Moxfield, MTGO o simili. Una carta per riga, per esempio <b>4 Swords to Plowshares</b>. Il sideboard può stare dopo una riga vuota o sotto la scritta Sideboard.</p>
+  <label class="etichetta-campo" for="imp-nome">Nome del mazzo</label>
+  <input class="campo" id="imp-nome" type="text" value="Mazzo importato" maxlength="60">
+  <label class="etichetta-campo" for="imp-testo">Lista delle carte</label>
+  <textarea class="campo" id="imp-testo" rows="10" placeholder="4 Mother of Runes&#10;4 Thalia, Guardian of Thraben&#10;…&#10;&#10;Sideboard&#10;2 Rest in Peace"></textarea>
+  <p class="esito" id="imp-esito" role="status"></p>
+  <div class="riga-bottoni">
+    <button class="btn" data-azione="chiudi">Annulla</button>
+    <button class="btn btn-oro" id="btn-importa-ok" data-azione="importa-ok">Importa</button>
+  </div>
+</dialog>
+
+<dialog class="dlg dlg-piccolo" id="dlg-chiedi">
+  <form method="dialog">
+    <h2 class="titolo-sezione" id="chiedi-titolo"></h2>
+    <p class="aiuto" id="chiedi-testo"></p>
+    <input class="campo" id="chiedi-campo" type="text" maxlength="60">
+    <div class="riga-bottoni inversa">
+      <button class="btn btn-oro" id="chiedi-ok" value="ok">Conferma</button>
+      <button class="btn" value="annulla" formnovalidate>Annulla</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="avviso" id="avviso" role="status" aria-live="polite"></div>
+
+<script src="js/scryfall.js?v=6"></script>
+<script src="js/app.js?v=6"></script>
+</body>
+</html>
