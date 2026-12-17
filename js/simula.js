@@ -23,6 +23,17 @@ const Simula = (() => {
     return { req, gen, tot: gen + req.length };
   }
 
+  /* Quanto mana da' un "{T}: Add ..." (terre come Ancient Tomb = 2, artefatti come Grim Monolith) */
+  function manaProdotto(c) {
+    const t = String(c.testo || '');
+    const m = t.match(/\{T\}[^:\n]*:\s*Add ([^.\n]*)/i);
+    if (!m) return { n: 1, colori: [] };
+    const clausola = m[1];
+    const simboli = (clausola.match(/\{[WUBRGC]\}/g) || []).map(x => x[1]);
+    if (/ or |any color|any one color/i.test(clausola) || !simboli.length) return { n: simboli.length ? 1 : 1, colori: simboli.length ? simboli : ['C'] };
+    return { n: Math.min(3, simboli.length), colori: simboli };
+  }
+
   /* carte: [{c: carta, q: copie}] -> descrittori "leggeri" */
   function prepara(carte) {
     const lista = [];
@@ -32,7 +43,9 @@ const Simula = (() => {
       let produce = (c.produce || []).filter(x => COL.includes(x));
       if (terra && !produce.length) produce = ['C'];
       const entraGirata = terra && /enters (?:the battlefield )?tapped/i.test(c.testo || '') && !/unless|you may pay/i.test(c.testo || '');
-      const d = { id: c.id, nome: c.nome, card: c, terra, req: costo.req, gen: costo.gen, tot: costo.tot, produce, girata: entraGirata };
+      const am = manaProdotto(c);
+      const d = { id: c.id, nome: c.nome, card: c, terra, req: costo.req, gen: costo.gen, tot: costo.tot, produce, girata: entraGirata,
+        mana: terra ? am.n : 1, roccia: !terra && am.n > 0 && /Artifact/.test(c.tipo) && !/Creature/.test(c.tipo) && costo.tot <= 4, produceRoccia: am.colori };
       for (let i = 0; i < q; i++) lista.push(d);
     });
     return lista;
@@ -62,6 +75,7 @@ const Simula = (() => {
   /* Gioca i primi turni. mano: array di descrittori; pesca: funzione che dà la prossima carta. */
   function gioca(mano, pesca, inizia) {
     const terre = [], spesa = [], giocate = [];
+    let nTerre = 0;
     for (let t = 1; t <= TURNI; t++) {
       terre.forEach(x => { x.girata = false; });
       if (!(t === 1 && inizia)) { const c = pesca(); if (c) mano.push(c); }
@@ -71,25 +85,31 @@ const Simula = (() => {
         const incantesimi = mano.filter(c => !c.terra);
         let migliore = null, punti = -1;
         for (const c of inMano) {
-          const prova = terre.map(x => ({ p: x.p })).concat([{ p: c.produce }]);
-          let p = incantesimi.filter(s => paga(s, prova)).length * 10 + c.produce.length - (c.girata ? 5 : 0);
+          const prova = terre.map(x => ({ p: x.p })).concat(Array.from({ length: c.mana }, () => ({ p: c.produce })));
+          let p = incantesimi.filter(s => paga(s, prova)).length * 10 + c.produce.length + c.mana - (c.girata ? 5 : 0);
           if (p > punti) { punti = p; migliore = c; }
         }
         mano.splice(mano.indexOf(migliore), 1);
-        terre.push({ p: migliore.produce, girata: migliore.girata });
+        for (let i = 0; i < migliore.mana; i++) terre.push({ p: migliore.produce, girata: migliore.girata });
+        nTerre++;
       }
-      giocate.push(terre.length);
-      // 2) incantesimi: dai piu' costosi ai meno, finche' si riesce a pagare
+      giocate.push(nTerre);
+      // 2) incantesimi: prima gli artefatti che danno mana, poi dai piu' costosi ai meno, finche' si riesce a pagare
       let libere = terre.filter(x => !x.girata).map(x => ({ p: x.p }));
       let speso = 0;
-      const ordinati = mano.filter(c => !c.terra).sort((a, b) => b.tot - a.tot);
+      const ordinati = mano.filter(c => !c.terra).sort((a, b) => (b.roccia ? 1 : 0) - (a.roccia ? 1 : 0) || (a.roccia && b.roccia ? a.tot - b.tot : b.tot - a.tot));
       for (const s of ordinati) {
-        if (s.tot === 0) continue;
+        if (s.tot === 0 && !s.roccia) continue;
         const u = paga(s, libere);
         if (!u) continue;
         libere = libere.filter((_, i) => !u[i]);
         speso += s.tot;
         mano.splice(mano.indexOf(s), 1);
+        if (s.roccia) {
+          const col = s.produceRoccia.length ? s.produceRoccia : ['C'];
+          const n = Math.min(3, Math.max(1, s.card.testo && /\{T\}[^:]*:\s*Add/i.test(s.card.testo) ? col.length : 1));
+          for (let i = 0; i < n; i++) { terre.push({ p: [col[Math.min(i, col.length - 1)]], girata: false }); libere.push({ p: [col[Math.min(i, col.length - 1)]] }); }
+        }
       }
       spesa.push(speso);
     }
@@ -114,6 +134,15 @@ const Simula = (() => {
     return mano;
   }
 
+  /* Punteggio che tiene conto anche delle partite andate male: meta' media, meta' media del 30% peggiore */
+  function punteggio(valori) {
+    if (!valori.length) return 0;
+    const o = valori.slice().sort((a, b) => a - b);
+    const med = o.reduce((t, x) => t + x, 0) / o.length;
+    const n = Math.max(1, Math.round(o.length * 0.3));
+    const coda = o.slice(0, n).reduce((t, x) => t + x, 0) / n;
+    return 0.5 * med + 0.5 * coda;
+  }
   const somma = (a, n) => a.slice(0, n).reduce((t, x) => t + x, 0);
 
   async function analizza(carte, opz = {}) {
@@ -179,6 +208,7 @@ const Simula = (() => {
     const totPip = COL.reduce((t, c) => t + pip[c], 0) || 1;
     return {
       prove: N, inizia, carte: mazzo.length, nTerre,
+      rif6: punteggio(dati.map(d => d.m6)), rif5: punteggio(dati.map(d => d.m5)),
       terreMedie: media(dati.map(d => d.k)),
       p7, m7, keep7, p6, m6k, keep6, avg6, avg5,
       pKeep7, pKeep6,
@@ -204,5 +234,30 @@ const Simula = (() => {
     return { esito: tab[k], k, n, mana: mk, rif };
   }
 
-  return { prepara, analizza, giudizio, mescola, scegliTenute };
+  /* Giudizio su QUESTA mano: la mano resta quella, le carte che pescherai sono mescolate. Si confronta con un mulligan. */
+  function valutaMano(risultato, mazzo, tenute, fondo, inizia, prove) {
+    if (!risultato || !mazzo || !mazzo.length) return null;
+    const n = tenute.length;
+    if (n <= 5) return null;
+    const N = prove || 4000;
+    const pool = mazzo.slice();
+    tenute.concat(fondo || []).forEach(c => { const i = pool.indexOf(c); if (i >= 0) pool.splice(i, 1); });
+    const valori = []; let p1 = 0, p2 = 0, t3 = 0;
+    for (let i = 0; i < N; i++) {
+      const resto = mescola(pool.slice()).concat(fondo || []);
+      let pos = 0;
+      const r = gioca(tenute.slice(), () => resto[pos++], !!inizia);
+      valori.push(somma(r.spesa, 4));
+      if (r.spesa[0] > 0) p1++;
+      if (somma(r.spesa, 2) > 0) p2++;
+      if (r.giocate[2] >= 3) t3++;
+    }
+    const mana = punteggio(valori), media = valori.reduce((t, x) => t + x, 0) / N, rif = n === 7 ? risultato.rif6 : risultato.rif5;
+    let esito = mana >= rif ? 'si' : (mana >= rif * 0.9 ? 'forse' : 'no');   // un mulligan ha anche il rischio di una mano ancora peggiore, quindi basta non essere sotto di piu' del 10%
+    const k = tenute.filter(c => c.terra).length;   // una sola terra e' sempre un rischio: al massimo "dipende"; zero terre: mulligan
+    if (k === 0) esito = 'no'; else if (k === 1 && esito === 'si') esito = 'forse';
+    return { esito, mana, media, rif, p1: p1 / N, p2: p2 / N, t3: t3 / N, prove: N };
+  }
+
+  return { prepara, analizza, giudizio, valutaMano, mescola, scegliTenute };
 })();

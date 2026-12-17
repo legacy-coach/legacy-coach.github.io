@@ -119,7 +119,7 @@
         </div>
       </div>
       <div class="cornice blocco" id="blocco-prova"></div>
-      <p class="nota nota-limite">Come sono fatti i giudizi. <b>Terre e mana:</b> vengono da ${r.prove.toLocaleString('it-IT')} partite simulate, che contano solo terre e costo di mana. <b>Giudizio sulle carte</b> (buone, nella media, deboli): lo ricavo dal testo delle carte (rimozioni, contromagie, minacce, giocate veloci…) e dai pezzi chiave del tuo mazzo, con regole semplici. Non simulo come si gioca davvero la partita, quindi le interazioni particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire. Usali come base e poi ragiona sulla mano che hai.</p>`;
+      <p class="nota nota-limite">Come sono fatti i giudizi. <b>Terre e mana:</b> la tabella generale viene da ${r.prove.toLocaleString('it-IT')} partite simulate con carte a caso. <b>Tieni o mulligan:</b> per la mano che peschi rifaccio 4.000 partite partendo proprio da quelle carte (costo, colori, terre che danno 2 mana come Ancient Tomb, artefatti che producono mana) e le confronto con un mulligan. <b>Giudizio sulle carte</b> (buone, nella media, deboli): lo ricavo dal testo delle carte (rimozioni, contromagie, minacce, giocate veloci…) e dai pezzi chiave del tuo mazzo, con regole semplici. Non simulo come si gioca davvero la partita, quindi le interazioni particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire. Usali come base e poi ragiona sulla mano che hai.</p>`;
     disegnaProva();
   }
 
@@ -179,7 +179,16 @@
     if (attesa > 0 && !pronte) {
       verdetto = `<p class="verdetto v-istr">Hai fatto ${attesa} ${attesa === 1 ? 'mulligan' : 'mulligan'}: tocca <b>${attesa - scelte}</b> ${attesa - scelte === 1 ? 'carta' : 'carte'} da mettere in fondo al mazzo. Poi ti dico se tenere la mano.</p>`;
     } else {
-      const g = Simula.giudizio(r, tenute);
+      let g = Simula.giudizio(r, tenute);
+      let v = null;
+      try { v = Simula.valutaMano(r, Simula.prepara(carteMazzo()), tenute, S.mano.filter((_, i) => S.fondo.has(i)), S.inizia); } catch (e) { v = null; }
+      if (g && v) {
+        const peso = { si: 2, forse: 1, no: 0 };
+        let esito = v.esito;
+        const kk = tenute.filter(c => c.terra).length;
+        if ((kk >= 5 || kk <= 1) && peso[g.esito] < peso[esito]) esito = g.esito;   // con troppe o pochissime terre vale anche la tabella generale
+        g = Object.assign({}, g, { esito, mana: v.mana, rif: v.rif, specifica: v });
+      }
       const col = colorePossibile(tenute);
       const lista = [];
       if (g) {
@@ -187,7 +196,8 @@
         if (g.esito === 'si') lista.push(`<b class="ok">Tieni.</b> ${k} ${k === 1 ? 'terra' : 'terre'}${g.mana != null ? `: in media ${nm(g.mana)} mana spesi entro il turno 4 (con un mulligan ${nm(g.rif)})` : ''}.`);
         else if (g.esito === 'forse') lista.push(`<b class="medio">Dipende.</b> ${k} ${k === 1 ? 'terra' : 'terre'}: sviluppo simile a un mulligan (${nm(g.mana)} contro ${nm(g.rif)} mana entro il turno 4). Guarda le carte: tieni se hai giocate economiche.`);
         else lista.push(`<b class="no">Mulligan.</b> ${k} ${k === 1 ? 'terra' : 'terre'}${g.mana != null ? `: in media ${nm(g.mana)} mana spesi entro il turno 4, contro ${nm(g.rif)} con un mulligan` : ''}.`);
-        if (g.motivo) lista.push(g.motivo);
+        if (g.specifica) lista.push(`Provando proprio questa mano ${g.specifica.prove.toLocaleString('it-IT')} volte: giochi qualcosa entro il turno 2 nel ${pc(g.specifica.p2)} dei casi e hai la terza terra al turno 3 nel ${pc(g.specifica.t3)}.`);
+        if (g.motivo && !g.specifica) lista.push(g.motivo);
       }
       if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
       const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario()) : null;
