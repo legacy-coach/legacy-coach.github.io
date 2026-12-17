@@ -1,0 +1,33 @@
+# Death & Taxes 2027 - Legacy (60 + 15)  [formato: quantita Nome (SET) numero]
+4 Mother of Runes (ULG) 14
+4 Thalia, Guardian of Thraben (DKA) 24
+4 Stoneforge Mystic (WWK) 20
+2 Phelia, Exuberant Shepherd (MH3) 364
+2 White Orchid Phantom (SOC) 184
+3 Recruiter of the Guard (MH3) 266
+3 Flickerwisp (C13) 13
+1 Loran of the Third Path (BRO) 304
+2 Skyclave Apparition (M3C) 172
+2 Solitude (MH2) 32
+4 Swords to Plowshares (ICE) 54
+4 Aether Vial (DST) 91
+1 Pre-War Formalwear (PIP) 369
+1 Batterskull (NPH) 130
+1 Kaldra Compleat (MH2) 227
+9 Plains (LEA) 286
+4 Wasteland (TMP) 330
+4 Rishadan Port (MMQ) 324
+3 Karakas (LEG) 303
+1 Eiganjo, Seat of the Empire (NEO) 268
+1 Flagstones of Trokair (UMA) 243
+
+SIDEBOARD
+3 Deafening Silence (ELD) 10
+2 Disruptor Flute (MH3) 461
+2 Erode (SOS) 15
+1 Wrath of the Skies (MH3) 325
+2 Rest in Peace (RTR) 18
+2 Faerie Macabre (SHM) 66
+1 Grafdigger's Cage (DKA) 149
+1 Containment Priest (C14) 5
+1 Ratchet Bomb (SOM) 196

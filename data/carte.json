@@ -1,0 +1,724 @@
+{
+ "ulg/14": {
+  "id": "0b1a46ab-95cb-4c24-924f-fc2afd4fcac7",
+  "nome": "Mother of Runes",
+  "set": "ulg",
+  "numero": "14",
+  "costo": "{W}",
+  "cmc": 1.0,
+  "tipo": "Creature — Human Cleric",
+  "testo": "{T}: Target creature you control gains protection from the color of your choice until end of turn.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251",
+    "normale": "https://cards.scryfall.io/normal/front/0/b/0b1a46ab-95cb-4c24-924f-fc2afd4fcac7.jpg?1783946251"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/ulg/14/mother-of-runes?utm_source=api"
+ },
+ "dka/24": {
+  "id": "824423ff-6441-4be6-b754-810adf9ca6a2",
+  "nome": "Thalia, Guardian of Thraben",
+  "set": "dka",
+  "numero": "24",
+  "costo": "{1}{W}",
+  "cmc": 2.0,
+  "tipo": "Legendary Creature — Human Soldier",
+  "testo": "First strike\nNoncreature spells cost {1} more to cast.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/8/2/824423ff-6441-4be6-b754-810adf9ca6a2.jpg?1783940849",
+    "normale": "https://cards.scryfall.io/normal/front/8/2/824423ff-6441-4be6-b754-810adf9ca6a2.jpg?1783940849"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/dka/24/thalia-guardian-of-thraben?utm_source=api"
+ },
+ "wwk/20": {
+  "id": "19557351-b65f-4b04-b971-66abdc07000a",
+  "nome": "Stoneforge Mystic",
+  "set": "wwk",
+  "numero": "20",
+  "costo": "{1}{W}",
+  "cmc": 2.0,
+  "tipo": "Creature — Kor Artificer",
+  "testo": "When this creature enters, you may search your library for an Equipment card, reveal it, put it into your hand, then shuffle.\n{1}{W}, {T}: You may put an Equipment card from your hand onto the battlefield.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/1/9/19557351-b65f-4b04-b971-66abdc07000a.jpg?1792506403",
+    "normale": "https://cards.scryfall.io/normal/front/1/9/19557351-b65f-4b04-b971-66abdc07000a.jpg?1792506403"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/wwk/20/stoneforge-mystic?utm_source=api"
+ },
+ "mh3/364": {
+  "id": "95505d46-fc4f-4e2d-8e08-380d392b74a4",
+  "nome": "Phelia, Exuberant Shepherd",
+  "set": "mh3",
+  "numero": "364",
+  "costo": "{1}{W}",
+  "cmc": 2.0,
+  "tipo": "Legendary Creature — Dog",
+  "testo": "Flash\nWhenever Phelia attacks, exile up to one other target nonland permanent. At the beginning of the next end step, return that card to the battlefield under its owner's control. If it entered under your control, put a +1/+1 counter on Phelia.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/9/5/95505d46-fc4f-4e2d-8e08-380d392b74a4.jpg?1783911187",
+    "normale": "https://cards.scryfall.io/normal/front/9/5/95505d46-fc4f-4e2d-8e08-380d392b74a4.jpg?1783911187"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh3/364/phelia-exuberant-shepherd?utm_source=api"
+ },
+ "soc/184": {
+  "id": "e6cebc57-d7b0-4e86-bc9e-ebb1de58f932",
+  "nome": "White Orchid Phantom",
+  "set": "soc",
+  "numero": "184",
+  "costo": "{W}{W}",
+  "cmc": 2.0,
+  "tipo": "Creature — Spirit Knight",
+  "testo": "Flying, first strike\nWhen this creature enters, destroy up to one target nonbasic land. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/e/6/e6cebc57-d7b0-4e86-bc9e-ebb1de58f932.jpg?1783903796",
+    "normale": "https://cards.scryfall.io/normal/front/e/6/e6cebc57-d7b0-4e86-bc9e-ebb1de58f932.jpg?1783903796"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/soc/184/white-orchid-phantom?utm_source=api"
+ },
+ "mh3/266": {
+  "id": "8e4c6ba1-1abc-478f-9b7c-97e9e3c92fb0",
+  "nome": "Recruiter of the Guard",
+  "set": "mh3",
+  "numero": "266",
+  "costo": "{2}{W}",
+  "cmc": 3.0,
+  "tipo": "Creature — Human Soldier",
+  "testo": "When this creature enters, you may search your library for a creature card with toughness 2 or less, reveal it, put it into your hand, then shuffle.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/8/e/8e4c6ba1-1abc-478f-9b7c-97e9e3c92fb0.jpg?1783911218",
+    "normale": "https://cards.scryfall.io/normal/front/8/e/8e4c6ba1-1abc-478f-9b7c-97e9e3c92fb0.jpg?1783911218"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh3/266/recruiter-of-the-guard?utm_source=api"
+ },
+ "c13/13": {
+  "id": "99f9b749-9a94-4c8a-b618-bd2834e4c199",
+  "nome": "Flickerwisp",
+  "set": "c13",
+  "numero": "13",
+  "costo": "{1}{W}{W}",
+  "cmc": 3.0,
+  "tipo": "Creature — Elemental",
+  "testo": "Flying\nWhen this creature enters, exile another target permanent. Return that card to the battlefield under its owner's control at the beginning of the next end step.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/9/9/99f9b749-9a94-4c8a-b618-bd2834e4c199.jpg?1783939690",
+    "normale": "https://cards.scryfall.io/normal/front/9/9/99f9b749-9a94-4c8a-b618-bd2834e4c199.jpg?1783939690"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/c13/13/flickerwisp?utm_source=api"
+ },
+ "bro/304": {
+  "id": "f35a0fc1-790e-4f47-b756-a6b4b298e299",
+  "nome": "Loran of the Third Path",
+  "set": "bro",
+  "numero": "304",
+  "costo": "{2}{W}",
+  "cmc": 3.0,
+  "tipo": "Legendary Creature — Human Artificer",
+  "testo": "Vigilance\nWhen Loran enters, destroy up to one target artifact or enchantment.\n{T}: You and target opponent each draw a card.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/f/3/f35a0fc1-790e-4f47-b756-a6b4b298e299.jpg?1783919989",
+    "normale": "https://cards.scryfall.io/normal/front/f/3/f35a0fc1-790e-4f47-b756-a6b4b298e299.jpg?1783919989"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/bro/304/loran-of-the-third-path?utm_source=api"
+ },
+ "m3c/172": {
+  "id": "933fc802-9ed8-44c3-8fc1-cab966afc592",
+  "nome": "Skyclave Apparition",
+  "set": "m3c",
+  "numero": "172",
+  "costo": "{1}{W}{W}",
+  "cmc": 3.0,
+  "tipo": "Creature — Kor Spirit",
+  "testo": "When this creature enters, exile up to one target nonland, nontoken permanent you don't control with mana value 4 or less.\nWhen this creature leaves the battlefield, the exiled card's owner creates an X/X blue Illusion creature token, where X is the mana value of the exiled card.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/9/3/933fc802-9ed8-44c3-8fc1-cab966afc592.jpg?1783911388",
+    "normale": "https://cards.scryfall.io/normal/front/9/3/933fc802-9ed8-44c3-8fc1-cab966afc592.jpg?1783911388"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/m3c/172/skyclave-apparition?utm_source=api"
+ },
+ "mh2/32": {
+  "id": "47a6234f-309f-4e03-9263-66da48b57153",
+  "nome": "Solitude",
+  "set": "mh2",
+  "numero": "32",
+  "costo": "{3}{W}{W}",
+  "cmc": 5.0,
+  "tipo": "Creature — Elemental Incarnation",
+  "testo": "Flash\nLifelink\nWhen this creature enters, exile up to one other target creature. That creature's controller gains life equal to its power.\nEvoke—Exile a white card from your hand.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/4/7/47a6234f-309f-4e03-9263-66da48b57153.jpg?1783926885",
+    "normale": "https://cards.scryfall.io/normal/front/4/7/47a6234f-309f-4e03-9263-66da48b57153.jpg?1783926885"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh2/32/solitude?utm_source=api"
+ },
+ "ice/54": {
+  "id": "375fd2cb-443b-4be4-ad60-6d1a8e74f510",
+  "nome": "Swords to Plowshares",
+  "set": "ice",
+  "numero": "54",
+  "costo": "{W}",
+  "cmc": 1.0,
+  "tipo": "Instant",
+  "testo": "Exile target creature. Its controller gains life equal to its power.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/3/7/375fd2cb-443b-4be4-ad60-6d1a8e74f510.jpg?1783947519",
+    "normale": "https://cards.scryfall.io/normal/front/3/7/375fd2cb-443b-4be4-ad60-6d1a8e74f510.jpg?1783947519"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/ice/54/swords-to-plowshares?utm_source=api"
+ },
+ "dst/91": {
+  "id": "741c479b-5e92-4837-9673-9bc72aa11d26",
+  "nome": "Aether Vial",
+  "set": "dst",
+  "numero": "91",
+  "costo": "{1}",
+  "cmc": 1.0,
+  "tipo": "Artifact",
+  "testo": "At the beginning of your upkeep, you may put a charge counter on this artifact.\n{T}: You may put a creature card with mana value equal to the number of charge counters on this artifact from your hand onto the battlefield.",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/7/4/741c479b-5e92-4837-9673-9bc72aa11d26.jpg?1783944432",
+    "normale": "https://cards.scryfall.io/normal/front/7/4/741c479b-5e92-4837-9673-9bc72aa11d26.jpg?1783944432"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/dst/91/aether-vial?utm_source=api"
+ },
+ "pip/369": {
+  "id": "d31f58eb-3cd7-44fa-abf7-6110d3e12407",
+  "nome": "Pre-War Formalwear",
+  "set": "pip",
+  "numero": "369",
+  "costo": "{2}{W}",
+  "cmc": 3.0,
+  "tipo": "Artifact — Equipment",
+  "testo": "When this Equipment enters, return target creature card with mana value 3 or less from your graveyard to the battlefield and attach this Equipment to it.\nEquipped creature gets +2/+2 and has vigilance.\nEquip {3}",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/d/3/d31f58eb-3cd7-44fa-abf7-6110d3e12407.jpg?1783912296",
+    "normale": "https://cards.scryfall.io/normal/front/d/3/d31f58eb-3cd7-44fa-abf7-6110d3e12407.jpg?1783912296"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/pip/369/pre-war-formalwear?utm_source=api"
+ },
+ "nph/130": {
+  "id": "cd114ec3-d286-4c70-a122-3043bc53cc88",
+  "nome": "Batterskull",
+  "set": "nph",
+  "numero": "130",
+  "costo": "{5}",
+  "cmc": 5.0,
+  "tipo": "Artifact — Equipment",
+  "testo": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +4/+4 and has vigilance and lifelink.\n{3}: Return this Equipment to its owner's hand.\nEquip {5}",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/c/d/cd114ec3-d286-4c70-a122-3043bc53cc88.jpg?1783941296",
+    "normale": "https://cards.scryfall.io/normal/front/c/d/cd114ec3-d286-4c70-a122-3043bc53cc88.jpg?1783941296"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/nph/130/batterskull?utm_source=api"
+ },
+ "mh2/227": {
+  "id": "87cc2855-6b14-44dd-a398-7dc2bbae081f",
+  "nome": "Kaldra Compleat",
+  "set": "mh2",
+  "numero": "227",
+  "costo": "{7}",
+  "cmc": 7.0,
+  "tipo": "Legendary Artifact — Equipment",
+  "testo": "Living weapon\nIndestructible\nEquipped creature gets +5/+5 and has first strike, trample, indestructible, haste, and \"Whenever this creature deals combat damage to a creature, exile that creature.\"\nEquip {7}",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/8/7/87cc2855-6b14-44dd-a398-7dc2bbae081f.jpg?1783926807",
+    "normale": "https://cards.scryfall.io/normal/front/8/7/87cc2855-6b14-44dd-a398-7dc2bbae081f.jpg?1783926807"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh2/227/kaldra-compleat?utm_source=api"
+ },
+ "lea/286": {
+  "id": "b1623d57-4729-4796-b3f7-f1837a05c6ed",
+  "nome": "Plains",
+  "set": "lea",
+  "numero": "286",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Basic Land — Plains",
+  "testo": "({T}: Add {W}.)",
+  "colori": [],
+  "identita": [
+   "W"
+  ],
+  "produce": [
+   "W"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/b/1/b1623d57-4729-4796-b3f7-f1837a05c6ed.jpg?1783948658",
+    "normale": "https://cards.scryfall.io/normal/front/b/1/b1623d57-4729-4796-b3f7-f1837a05c6ed.jpg?1783948658"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/lea/286/plains?utm_source=api"
+ },
+ "tmp/330": {
+  "id": "99ff731b-8399-40c8-b539-ba6ba5783771",
+  "nome": "Wasteland",
+  "set": "tmp",
+  "numero": "330",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Land",
+  "testo": "{T}: Add {C}.\n{T}, Sacrifice this land: Destroy target nonbasic land.",
+  "colori": [],
+  "identita": [],
+  "produce": [
+   "C"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/9/9/99ff731b-8399-40c8-b539-ba6ba5783771.jpg?1783946594",
+    "normale": "https://cards.scryfall.io/normal/front/9/9/99ff731b-8399-40c8-b539-ba6ba5783771.jpg?1783946594"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/tmp/330/wasteland?utm_source=api"
+ },
+ "mmq/324": {
+  "id": "477a1f53-5cdf-4b45-b584-2e36b31a3fdb",
+  "nome": "Rishadan Port",
+  "set": "mmq",
+  "numero": "324",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Land",
+  "testo": "{T}: Add {C}.\n{1}, {T}: Tap target land.",
+  "colori": [],
+  "identita": [],
+  "produce": [
+   "C"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/4/7/477a1f53-5cdf-4b45-b584-2e36b31a3fdb.jpg?1783945906",
+    "normale": "https://cards.scryfall.io/normal/front/4/7/477a1f53-5cdf-4b45-b584-2e36b31a3fdb.jpg?1783945906"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mmq/324/rishadan-port?utm_source=api"
+ },
+ "leg/303": {
+  "id": "31d2422a-bb7d-4cdd-9aac-e5a936a4be3b",
+  "nome": "Karakas",
+  "set": "leg",
+  "numero": "303",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Legendary Land",
+  "testo": "{T}: Add {W}.\n{T}: Return target legendary creature to its owner's hand.",
+  "colori": [],
+  "identita": [
+   "W"
+  ],
+  "produce": [
+   "W"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/3/1/31d2422a-bb7d-4cdd-9aac-e5a936a4be3b.jpg?1783948023",
+    "normale": "https://cards.scryfall.io/normal/front/3/1/31d2422a-bb7d-4cdd-9aac-e5a936a4be3b.jpg?1783948023"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/leg/303/karakas?utm_source=api"
+ },
+ "neo/268": {
+  "id": "c375a022-5b57-496d-a802-e4ea8376e9e4",
+  "nome": "Eiganjo, Seat of the Empire",
+  "set": "neo",
+  "numero": "268",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Legendary Land",
+  "testo": "{T}: Add {W}.\nChannel — {2}{W}, Discard this card: It deals 4 damage to target attacking or blocking creature. This ability costs {1} less to activate for each legendary creature you control.",
+  "colori": [],
+  "identita": [
+   "W"
+  ],
+  "produce": [
+   "W"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/c/3/c375a022-5b57-496d-a802-e4ea8376e9e4.jpg?1783923818",
+    "normale": "https://cards.scryfall.io/normal/front/c/3/c375a022-5b57-496d-a802-e4ea8376e9e4.jpg?1783923818"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/neo/268/eiganjo-seat-of-the-empire?utm_source=api"
+ },
+ "uma/243": {
+  "id": "e93d3a9f-abc2-4f63-a74d-e5936609386f",
+  "nome": "Flagstones of Trokair",
+  "set": "uma",
+  "numero": "243",
+  "costo": "",
+  "cmc": 0.0,
+  "tipo": "Legendary Land",
+  "testo": "{T}: Add {W}.\nWhen Flagstones of Trokair is put into a graveyard from the battlefield, you may search your library for a Plains card, put it onto the battlefield tapped, then shuffle.",
+  "colori": [],
+  "identita": [
+   "W"
+  ],
+  "produce": [
+   "W"
+  ],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/e/9/e93d3a9f-abc2-4f63-a74d-e5936609386f.jpg?1783933757",
+    "normale": "https://cards.scryfall.io/normal/front/e/9/e93d3a9f-abc2-4f63-a74d-e5936609386f.jpg?1783933757"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/uma/243/flagstones-of-trokair?utm_source=api"
+ },
+ "eld/10": {
+  "id": "6072d9b0-d3c7-46f4-bd24-095bb13c4dea",
+  "nome": "Deafening Silence",
+  "set": "eld",
+  "numero": "10",
+  "costo": "{W}",
+  "cmc": 1.0,
+  "tipo": "Enchantment",
+  "testo": "Each player can't cast more than one noncreature spell each turn.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/6/0/6072d9b0-d3c7-46f4-bd24-095bb13c4dea.jpg?1783932677",
+    "normale": "https://cards.scryfall.io/normal/front/6/0/6072d9b0-d3c7-46f4-bd24-095bb13c4dea.jpg?1783932677"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/eld/10/deafening-silence?utm_source=api"
+ },
+ "mh3/461": {
+  "id": "e764e3e9-653c-44d7-b96a-530d51ca5c2f",
+  "nome": "Disruptor Flute",
+  "set": "mh3",
+  "numero": "461",
+  "costo": "{2}",
+  "cmc": 2.0,
+  "tipo": "Artifact",
+  "testo": "Flash\nAs this artifact enters, choose a card name.\nSpells with the chosen name cost {3} more to cast.\nActivated abilities of sources with the chosen name can't be activated unless they're mana abilities.",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/e/7/e764e3e9-653c-44d7-b96a-530d51ca5c2f.jpg?1783911153",
+    "normale": "https://cards.scryfall.io/normal/front/e/7/e764e3e9-653c-44d7-b96a-530d51ca5c2f.jpg?1783911153"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh3/461/disruptor-flute?utm_source=api"
+ },
+ "sos/15": {
+  "id": "32e670da-7563-4f6a-a7db-4c126a440eb8",
+  "nome": "Erode",
+  "set": "sos",
+  "numero": "15",
+  "costo": "{W}",
+  "cmc": 1.0,
+  "tipo": "Instant",
+  "testo": "Destroy target creature or planeswalker. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/3/2/32e670da-7563-4f6a-a7db-4c126a440eb8.jpg?1783903705",
+    "normale": "https://cards.scryfall.io/normal/front/3/2/32e670da-7563-4f6a-a7db-4c126a440eb8.jpg?1783903705"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/sos/15/erode?utm_source=api"
+ },
+ "mh3/325": {
+  "id": "096e3a66-d59e-43f8-9ce1-054680f5d46b",
+  "nome": "Wrath of the Skies",
+  "set": "mh3",
+  "numero": "325",
+  "costo": "{X}{W}{W}",
+  "cmc": 2.0,
+  "tipo": "Sorcery",
+  "testo": "You get X {E} (energy counters), then you may pay any amount of {E}. Destroy each artifact, creature, and enchantment with mana value less than or equal to the amount of {E} paid this way.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/0/9/096e3a66-d59e-43f8-9ce1-054680f5d46b.jpg?1783911199",
+    "normale": "https://cards.scryfall.io/normal/front/0/9/096e3a66-d59e-43f8-9ce1-054680f5d46b.jpg?1783911199"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/mh3/325/wrath-of-the-skies?utm_source=api"
+ },
+ "rtr/18": {
+  "id": "37c2b1d1-faa0-40fd-82f4-216604ce7635",
+  "nome": "Rest in Peace",
+  "set": "rtr",
+  "numero": "18",
+  "costo": "{1}{W}",
+  "cmc": 2.0,
+  "tipo": "Enchantment",
+  "testo": "When this enchantment enters, exile all graveyards.\nIf a card or token would be put into a graveyard from anywhere, exile it instead.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/3/7/37c2b1d1-faa0-40fd-82f4-216604ce7635.jpg?1783940374",
+    "normale": "https://cards.scryfall.io/normal/front/3/7/37c2b1d1-faa0-40fd-82f4-216604ce7635.jpg?1783940374"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/rtr/18/rest-in-peace?utm_source=api"
+ },
+ "shm/66": {
+  "id": "ead8befa-27dd-4ec4-b317-1c231407e0ac",
+  "nome": "Faerie Macabre",
+  "set": "shm",
+  "numero": "66",
+  "costo": "{1}{B}{B}",
+  "cmc": 3.0,
+  "tipo": "Creature — Faerie Rogue",
+  "testo": "Flying\nDiscard this card: Exile up to two target cards from graveyards.",
+  "colori": [
+   "B"
+  ],
+  "identita": [
+   "B"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/e/a/ead8befa-27dd-4ec4-b317-1c231407e0ac.jpg?1783942754",
+    "normale": "https://cards.scryfall.io/normal/front/e/a/ead8befa-27dd-4ec4-b317-1c231407e0ac.jpg?1783942754"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/shm/66/faerie-macabre?utm_source=api"
+ },
+ "dka/149": {
+  "id": "2a6240e7-d3aa-40e9-a627-58e7bf62525c",
+  "nome": "Grafdigger's Cage",
+  "set": "dka",
+  "numero": "149",
+  "costo": "{1}",
+  "cmc": 1.0,
+  "tipo": "Artifact",
+  "testo": "Creature cards in graveyards and libraries can't enter the battlefield.\nPlayers can't cast spells from graveyards or libraries.",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/2/a/2a6240e7-d3aa-40e9-a627-58e7bf62525c.jpg?1783940792",
+    "normale": "https://cards.scryfall.io/normal/front/2/a/2a6240e7-d3aa-40e9-a627-58e7bf62525c.jpg?1783940792"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/dka/149/grafdiggers-cage?utm_source=api"
+ },
+ "c14/5": {
+  "id": "c2c794b9-09da-49be-b258-b0e21f1663e3",
+  "nome": "Containment Priest",
+  "set": "c14",
+  "numero": "5",
+  "costo": "{1}{W}",
+  "cmc": 2.0,
+  "tipo": "Creature — Human Cleric",
+  "testo": "Flash\nIf a nontoken creature would enter and it wasn't cast, exile it instead.",
+  "colori": [
+   "W"
+  ],
+  "identita": [
+   "W"
+  ],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/c/2/c2c794b9-09da-49be-b258-b0e21f1663e3.jpg?1783938874",
+    "normale": "https://cards.scryfall.io/normal/front/c/2/c2c794b9-09da-49be-b258-b0e21f1663e3.jpg?1783938874"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/c14/5/containment-priest?utm_source=api"
+ },
+ "som/196": {
+  "id": "c3db7645-20b9-4884-849b-a7d4b6d3aa00",
+  "nome": "Ratchet Bomb",
+  "set": "som",
+  "numero": "196",
+  "costo": "{2}",
+  "cmc": 2.0,
+  "tipo": "Artifact",
+  "testo": "{T}: Put a charge counter on this artifact.\n{T}, Sacrifice this artifact: Destroy each nonland permanent with mana value equal to the number of charge counters on this artifact.",
+  "colori": [],
+  "identita": [],
+  "produce": [],
+  "legacy": "legal",
+  "immagini": [
+   {
+    "piccola": "https://cards.scryfall.io/small/front/c/3/c3db7645-20b9-4884-849b-a7d4b6d3aa00.jpg?1783941698",
+    "normale": "https://cards.scryfall.io/normal/front/c/3/c3db7645-20b9-4884-849b-a7d4b6d3aa00.jpg?1783941698"
+   }
+  ],
+  "scryfall": "https://scryfall.com/card/som/196/ratchet-bomb?utm_source=api"
+ }
+}
