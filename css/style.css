@@ -495,6 +495,18 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
 .verdetto p { margin: .35rem 0; }
 .sotto-titolo { margin: 1.1rem 0 .2rem; font-family: var(--font-titoli); font-size: .9rem; letter-spacing: .1em; text-transform: uppercase; color: var(--oro-chiaro); }
 .blocco .sb-colonne ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.verdetto-sintesi { margin: .2rem 0 .6rem; color: var(--testo-2); }
+.pro-contro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.pro-contro ul { margin: .3rem 0 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.dettagli > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; }
+.dettagli > summary::-webkit-details-marker { display: none; }
+.dettagli > summary h3 { margin: 0; }
+.dettagli > summary .apri { color: var(--oro-chiaro); font-size: .9rem; white-space: nowrap; }
+.dettagli > summary .apri::after { content: " ▾"; }
+.dettagli[open] > summary .apri::after { content: " ▴"; }
+.dettagli[open] > summary { margin-bottom: .6rem; }
+.interno { margin-top: 1rem; border-top: 1px solid color-mix(in srgb, var(--linea) 60%, transparent); padding-top: .6rem; }
+.interno > summary { cursor: pointer; min-height: 2.75rem; display: flex; align-items: center; font-weight: 700; color: var(--oro-chiaro); }
 .verdetto-testa { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: .3rem; font-size: 1.1rem; }
 
 /* ==========================================================================
@@ -600,9 +612,11 @@ html[data-theme="light"] .verdetto { background: rgba(255, 255, 255, .55); }
   .blocco { padding: 1rem; }
   .carte-mano { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mano-testa .segmenti { order: 2; }
+  .mano-testa .aiuto { display: none; }
   .schede-consigli { grid-template-columns: minmax(0, 1fr); }
   .dettaglio { padding: .9rem; }
   .dettaglio-testa h3 { font-size: 1.25rem; }
   .chips .chip { min-height: 2.6rem; }
   .blocco .sb-colonne { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+  .pro-contro { grid-template-columns: minmax(0, 1fr); }
 }

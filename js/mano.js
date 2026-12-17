@@ -57,7 +57,7 @@
   function intestazione() {
     return `<div class="mano-testa">
       <div><h2 class="titolo-sezione">Mano iniziale e mulligan</h2>
-      <p class="aiuto">Simulo 30.000 partite del tuo mazzo e ti dico quali mani tenere e quali no. Non uso opinioni: sono prove ripetute.</p></div>
+      <p class="aiuto">Pesca una mano di prova e scopri se tenerla o fare mulligan, anche contro un avversario preciso.</p></div>
       <div class="segmenti" role="group" aria-label="Chi inizia">
         <button data-mano="inizia" data-v="1" aria-pressed="${S.inizia}">Gioco per primo</button>
         <button data-mano="inizia" data-v="0" aria-pressed="${!S.inizia}">Pesco per primo</button>
@@ -92,11 +92,9 @@
     const pm = window.Meta && Meta.pronto() ? Meta.profiloMio() : null;
     if (pm) {
       punti.push(pm.riconosciuto ? `Il tuo mazzo, <b>${esc(pm.nome)}</b>, vuole ${esc(pm.obiettivo)}.` : `Non lo riconosco fra i mazzi del meta: dalle carte direi che e' un mazzo di stile <b>${esc(TIPI_IT[pm.tipo] || pm.tipo)}</b>, che vuole ${esc(pm.obiettivo)}.`);
-      punti.push(`Per questo la mano ideale ha circa <b>${esc(pm.terre)} terre</b> e le carte giuste per partire (vedi sotto).`);
+      punti.push(`La mano ideale ha circa <b>${esc(pm.terre)} terre</b> e le carte giuste per partire.`);
     }
-    punti.push(`Con <b>${r.nTerre} terre su ${r.carte} carte</b> ricevi in media <b>${nm(r.terreMedie)} terre</b> nella mano iniziale.`);
-    if (si.length) punti.push(`Tieni le mani con <b>${range(si)} terre</b>${forse.length ? ` (con ${range(forse)} dipende dalle carte)` : ''}. Sono il <b>${pc(r.pKeep7)}</b> delle mani: nel ${pc(1 - r.pKeep7)} dei casi conviene il mulligan, e solo nel ${pc(r.pMull5, 1)} dei casi ti ritrovi a 5 carte.`);
-    punti.push(`Se tieni, la terra al turno 3 c'è nel <b>${pc(r.terreTurno[2])}</b> dei casi e al turno 4 nel <b>${pc(r.terreTurno[3])}</b>. Giochi qualcosa già al turno 2 nel <b>${pc(r.giochiT2)}</b> delle mani.`);
+    punti.push(`Tieni circa <b>${pc(r.pKeep7)}</b> delle mani iniziali${si.length ? ` (quelle con ${range(si)} terre)` : ''}; nel resto conviene il mulligan.`);
     Object.keys(COLORI).forEach(c => {
       if (r.pipQuota[c] >= 0.15 && r.fonti[c] < 8) punti.push(`<span class="no">Attenzione al ${COLORI[c]}</span>: molte carte lo richiedono ma hai solo <b>${r.fonti[c]}</b> terre che lo producono.`);
     });
@@ -124,16 +122,17 @@
       `<div class="riga-colore">${LC.simbolo(c)}<span class="et-colore">${r.fonti[c]} terre</span><div class="nastro"><div style="width:${Math.round(r.pipQuota[c] * 100)}%;background:var(--oro)"></div></div><b>${pc(r.pipQuota[c])}</b></div>`).join('');
 
     radice.innerHTML = intestazione() + `
-      <div class="cornice blocco"><h3>In breve</h3><ul class="breve">${riassunto(r)}</ul></div>
-      <div class="mano-griglia">
-        <div class="cornice blocco"><h3>Quando tenere la mano</h3>${criteri()}<h4 class="sotto-titolo">Per numero di terre</h4><p class="nota">Nelle prime 7 carte: quante terre servono perche' il tuo mazzo parta bene?</p>${righeK}</div>
-        <div>
-          <div class="cornice blocco"><h3>La terra, turno per turno</h3><p class="nota">Se tieni la mano, quante volte hai una terra da giocare a ogni turno.</p>${turni}</div>
-          <div class="cornice blocco"><h3>Colori</h3><p class="nota">Quante terre producono il colore, e quanta parte delle tue carte lo chiede.</p><div class="colori">${colori}</div></div>
-        </div>
-      </div>
       <div class="cornice blocco" id="blocco-prova"></div>
-      <p class="nota nota-limite">Come ragiona il giudizio: prima guarda terre e costo delle carte (con migliaia di partite provate al computer), poi legge cosa fa ogni carta e cosa gioca l'avversario che scegli. Non gioca davvero la partita, quindi le interazioni molto particolari (per esempio come Aether Vial e Stoneforge si aiutano fra loro) possono sfuggire: usalo come base e ragiona sulla mano che hai.</p>`;
+      <details class="cornice blocco dettagli"><summary><h3>In breve: cosa vuole il tuo mazzo</h3><span class="apri">Apri</span></summary><ul class="breve">${riassunto(r)}</ul></details>
+      <details class="cornice blocco dettagli"><summary><h3>Quando tenere la mano</h3><span class="apri">Approfondisci</span></summary>
+        ${criteri()}
+        <details class="interno"><summary>Per numero di terre</summary><p class="nota">Nelle prime 7 carte: quante terre servono perche' il tuo mazzo parta bene?</p>${righeK}</details>
+      </details>
+      <details class="cornice blocco dettagli"><summary><h3>Terre e colori</h3><span class="apri">Approfondisci</span></summary>
+        <h4 class="sotto-titolo">La terra, turno per turno</h4><p class="nota">Se tieni la mano, quante volte hai una terra da giocare a ogni turno.</p>${turni}
+        <h4 class="sotto-titolo">Colori</h4><p class="nota">Quante terre producono il colore, e quanta parte delle tue carte lo chiede.</p><div class="colori">${colori}</div>
+      </details>
+      <p class="nota nota-limite">Come ragiona il giudizio: prima guarda terre e costo delle carte (con migliaia di partite provate al computer), poi legge cosa fa ogni carta e cosa gioca l'avversario che scegli. Non gioca davvero la partita, quindi le interazioni molto particolari possono sfuggire: usalo come base e ragiona sulla mano che hai.</p>`;
     disegnaProva();
   }
 
@@ -151,32 +150,6 @@
     mano.filter(c => !c.terra && c.tot <= 3).forEach(c => c.req.forEach(o => { if (!o.some(x => prodotti.has(x))) mancanti.add(o[0]); }));
     return [...mancanti];
   }
-
-  /* Consigli che dipendono dalle carte: usano i ruoli scritti in data/ruoli.json (per ora Death & Taxes). */
-  let RUOLI = {};
-  fetch('data/ruoli.json').then(r => r.json()).then(j => { RUOLI = j; if (S.risultato) disegnaProva(); }).catch(() => {});
-
-  function consigliCarte(mano, g, usate) {
-    usate = usate || new Set();
-    const out = [];
-    const ruolo = c => (RUOLI[c.nome] && RUOLI[c.nome].ruoli) || [];
-    const non = mano.filter(c => !c.terra);
-    const k = g ? g.k : mano.filter(c => c.terra).length;
-    // Carte conosciute: una riga ciascuna (le piu' importanti per prime, massimo 3)
-    const note = [];
-    const visti = new Set();
-    non.forEach(c => { const r = RUOLI[c.nome]; if (r && !visti.has(c.nome) && !usate.has(c.nome)) { visti.add(c.nome); note.push(r.testo); } });
-    mano.filter(c => c.terra).forEach(c => { const r = RUOLI[c.nome]; if (r && !visti.has(c.nome) && !usate.has(c.nome) && r.testo) { visti.add(c.nome); note.push(r.testo); } });
-    if (note.length) lista3(out, note.slice(0, 2));
-    const veloci = non.filter(c => ruolo(c).includes('veloce') || c.tot <= 2).length;
-    const care = non.filter(c => ruolo(c).includes('cara')).length;
-    const cerca = non.some(c => ruolo(c).includes('cerca'));
-    if (g && g.esito === 'forse' && k <= 2 && veloci >= 2) out.push(`Hai ${veloci} giocate da 1-2 mana: con poche terre reggi meglio del solito, quindi tendi a tenere.`);
-    if (g && g.esito === 'forse' && k >= 5 && veloci <= 1) out.push('Molte terre e poche giocate economiche: meglio il mulligan.');
-    if (non.length && care === non.length) out.push('Hai solo carte molto care: non fai niente nei primi turni.');
-    return out;
-  }
-  function lista3(out, note) { note.forEach(n => out.push(n)); }
 
   function disegnaProva() {
     const box = $('#blocco-prova');
@@ -205,43 +178,38 @@
       }
       const col = colorePossibile(tenute);
       const kk = tenute.filter(c => c.terra).length;
-      const q = (window.Meta && Meta.pronto()) ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario()) : null;
-      const peso = { si: 2, forse: 1, no: 0 };
+      const eff = tenute.filter(c => c.terra).reduce((t, c) => t + (c.mana || 1), 0);
+      const meta = window.Meta && Meta.pronto();
+      const profiloMio = meta ? Meta.profiloMio() : null;
+      const sin = meta ? Meta.sinergie(tenute, Meta.archetipo()) : { righe: [], usate: new Set() };
+      const q = meta ? Meta.qualita(tenute, Meta.archetipo(), Meta.avversario(), sin.usate) : { voci: [] };
+      const profilo = meta && Meta.avversario() && Meta.profilo(Meta.avversario());
+      const voci = [];
+      const ideale = String((profiloMio && profiloMio.terre) || '').split('-').map(Number);
+      const lo = ideale[0] || 2, hi = ideale[ideale.length - 1] || 4;
+      if (kk < lo && eff >= lo) voci.push({ s: 1, w: 0, t: `${kk} ${kk === 1 ? 'terra' : 'terre'}, ma ${eff} mana: per il tuo mazzo basta.` });
+      else if (kk < lo) voci.push({ s: -1, w: 0, t: `Solo ${kk} ${kk === 1 ? 'terra' : 'terre'}: il tuo mazzo ne vuole di solito ${lo}-${hi}.` });
+      else if (kk > hi) voci.push({ s: -1, w: 0, t: `${kk} terre: sono tante, il tuo mazzo ne vuole di solito ${lo}-${hi}.` });
+      if (col.length) voci.push({ s: -1, w: .5, t: `Con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.` });
+      let sommaSin = 0;
+      sin.righe.forEach(t => { voci.push({ s: 1, w: .5, t }); sommaSin += .5; });
+      q.voci.forEach(x => voci.push(x));
+      const peso = { si: 1, forse: 0, no: -1 };
       const base = g ? g.esito : 'forse';
-      let finale = base;
-      if (g) {
-        const punteggio = peso[base] + (q ? q.adj : 0);
-        finale = punteggio >= 1.5 ? 'si' : (punteggio >= 0.5 ? 'forse' : 'no');
-        if (kk === 0) finale = 'no';
-        else if (base === 'no' && (kk <= 1 || kk >= 6) && finale === 'si') finale = 'forse';
-      }
-      const profiloMio = (window.Meta && Meta.pronto()) ? Meta.profiloMio() : null;
-      const sin = (window.Meta && Meta.pronto()) ? Meta.sinergie(tenute, Meta.archetipo()) : { righe: [], usate: new Set() };
-      const profilo = Meta.avversario() && Meta.profilo(Meta.avversario());
+      if (base === 'no' && kk >= lo && kk <= hi) voci.push({ s: -1, w: 0, t: 'Anche con le terre giuste, queste carte si sviluppano piu\' lentamente di un mulligan.' });
+      const extra = voci.filter(x => !sin.righe.includes(x.t)).reduce((t, x) => t + x.s * x.w, 0) + Math.min(1, sommaSin);
+      const totale = peso[base] + extra;
+      let finale = totale >= 0.75 ? 'si' : (totale >= -0.25 ? 'forse' : 'no');
+      if (kk === 0) finale = 'no';
+      else if (base === 'no' && (kk <= 1 || kk >= 6) && finale === 'si') finale = 'forse';
       const titoli = { si: ['b-si', 'Tieni'], forse: ['b-forse', 'Dipende'], no: ['b-no', 'Mulligan'] }[finale];
-      const lista = [];
-      if (g) {
-        // Una riga sulle terre solo quando c'e' qualcosa da dire
-        const ideale = String((profiloMio && profiloMio.terre) || '').split('-').map(Number);
-        const lo = ideale[0] || 2, hi = ideale[ideale.length - 1] || 4;
-        const eff = tenute.filter(c => c.terra).reduce((t, c) => t + (c.mana || 1), 0);
-        if (kk < lo && eff >= lo) lista.push(`${kk} ${kk === 1 ? 'terra' : 'terre'}, ma danno ${eff} mana: per il tuo mazzo basta.`);
-        else if (kk < lo) lista.push(`Solo ${kk} ${kk === 1 ? 'terra' : 'terre'}: il tuo mazzo ne vuole di solito ${lo}-${hi}.`);
-        else if (kk > hi && !(g.esito === 'si' && kk === hi + 1)) lista.push(`${kk} terre: sono tante, il tuo mazzo ne vuole di solito ${lo}-${hi}.`);
-        else if (base !== 'si') lista.push(`${kk} ${kk === 1 ? 'terra' : 'terre'}: il numero va bene, ma con queste carte non basta per svilupparti meglio di un mulligan.`);
-        if (g.motivo && !g.specifica) lista.push(g.motivo);
-      }
-      if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
-      sin.righe.forEach(x => lista.push(`<b>Insieme:</b> ${esc(x)}`));
-      if (q) {
-        lista.push(q.righe.join(' '));
-        q.chiave.filter(k => !RUOLI[k.n] && !sin.usate.has(k.n)).slice(0, 2).forEach(k => lista.push(k.t));
-        if (base === 'si' && finale !== 'si') lista.push('Le terre vanno bene, ma contro questo avversario le carte non bastano: un mulligan potrebbe darti una mano migliore.');
-      }
-      lista.push(...consigliCarte(tenute, g, sin.usate));
-      const eco = tenute.filter(c => !c.terra && c.tot <= 2).length;
-      if (tenute.length >= 6 && tenute.filter(c => !c.terra).length && !eco) lista.push('Nessuna carta che costa 2 o meno: la mano parte lenta.');
-      verdetto = `<div class="verdetto"><div class="verdetto-testa"><span class="badge grande ${titoli[0]}">${titoli[1]}</span><b>${profilo ? 'contro ' + esc(profilo.nome) : 'questa mano'}</b></div>${lista.map(x => `<p>${x}</p>`).join('')}</div>`;
+      const sintesi = kk === 0 ? 'Senza terre non si gioca.' : { si: 'I punti a favore pesano piu\' di quelli contro.', forse: 'Punti a favore e contro si bilanciano: decidi tu.', no: 'I punti contro pesano piu\' di quelli a favore.' }[finale];
+      const ordina = a => a.slice().sort((x, y) => y.w - x.w);
+      const pro = ordina(voci.filter(x => x.s > 0)).slice(0, 4).map(x => x.t), contro = ordina(voci.filter(x => x.s < 0)).slice(0, 4).map(x => x.t);
+      const col2 = (et, cls, a) => a.length ? `<div><span class="sb-etichetta ${cls}">${et}</span><ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+      verdetto = `<div class="verdetto"><div class="verdetto-testa"><span class="badge grande ${titoli[0]}">${titoli[1]}</span><b>${profilo ? 'contro ' + esc(profilo.nome) : 'questa mano'}</b></div>
+        <p class="verdetto-sintesi">${sintesi}</p>
+        <div class="pro-contro">${col2('A favore', 'su', pro)}${col2('Contro', 'giu', contro)}</div></div>`;
     }
     const sceltaAvv = (window.Meta && Meta.pronto()) ? `<p class="etichetta-gruppo">Contro chi giochi? (facoltativo)</p>${Meta.tendina('mano', Meta.avversario(), true)}` : '';
     box.innerHTML = `<h3>Prova una mano</h3>${sceltaAvv}

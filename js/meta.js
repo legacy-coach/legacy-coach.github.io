@@ -185,64 +185,75 @@
     return { righe: out.slice(0, 3), usate };
   }
 
-  /* ---------- Qualita' delle carte di una mano (usata da js/mano.js) ---------- */
-  function qualita(mano, archId, controId) {
+  /* ---------- Qualita' delle carte di una mano (usata da js/mano.js) ----------
+     Ritorna "voci": punti a favore (s=+1) e contro (s=-1) con un peso w. Il verdetto finale somma i pesi,
+     cosi' cio' che si legge e il verdetto non possono contraddirsi. */
+  function qualita(mano, archId, controId, usate) {
+    usate = usate || new Set();
     const pm = archId ? null : profiloMio();
     const A = archId && ARCH ? ARCH.mazzi[archId] : (pm ? { tipo: pm.tipo, chiave: [] } : null);
+    const m = LC.mazzo();
+    const main = m ? m.main : [];
+    const nelMazzo = f => main.reduce((t, x) => t + (f(ruoliCarta(x.c)) ? x.q : 0), 0);
     const non = mano.filter(c => !c.terra);
     const tag = c => ruoliCarta(c.card);
     const conta = f => non.filter(c => f(tag(c), c)).length;
     const veloci = conta((r, c) => c.tot <= 2);
+    const rim = conta(r => r.has('rimozione'));
     const inter = conta(r => r.has('rimozione') || r.has('contromagia') || r.has('scarto'));
     const prot = conta(r => r.has('contromagia') || r.has('scarto'));
+    const tass = conta(r => r.has('tassa'));
+    const hate = conta(r => r.has('hate-cimitero'));
     const minacce = conta(r => r.has('minaccia'));
-    const cerca = conta(r => r.has('pesca') || r.has('cerca'));
     const nomi = new Set(non.map(c => c.nome));
     const chiave = A ? A.chiave.filter(k => nomi.has(k.n)) : [];
-    const righe = [];
-    righe.push(`Nella mano hai: ${veloci} ${veloci === 1 ? 'giocata' : 'giocate'} da 1-2 mana, ${inter} ${inter === 1 ? 'carta' : 'carte'} di interazione, ${minacce} ${minacce === 1 ? 'minaccia' : 'minacce'}${cerca ? `, ${cerca} che ${cerca === 1 ? 'pesca o cerca' : 'pescano o cercano'}` : ''}.`);
-    let punti = (veloci >= 1 ? 1 : 0) + (inter >= 1 ? 1 : 0) + (minacce >= 1 ? 1 : 0) + (cerca >= 1 ? .5 : 0);
+    const voci = [];
+    const v = (s, w, t) => voci.push({ s, w, t });
+
+    // Valide per ogni mazzo
+    if (non.length) {
+      if (veloci >= 2) v(1, .25, `${veloci} giocate da 1-2 mana: parti presto.`);
+      else if (!veloci) v(-1, .5, 'Nessuna giocata da 1-2 mana: la mano parte lenta.');
+      if (non.every(c => c.tot >= 5)) v(-1, .5, 'Solo carte molto care: non fai niente nei primi turni.');
+    }
+    // Secondo lo stile del tuo mazzo
     if (A) {
       if (A.tipo === 'combo') {
-        punti = (chiave.length ? 2 : 0) + (prot ? 1 : 0) + (cerca ? .5 : 0) + (veloci ? .5 : 0);
-        if (!chiave.length) righe.push('Nessun pezzo chiave della tua combo: se non hai carte che pescano o cercano, valuta il mulligan.');
-        else if (!prot) righe.push('Hai un pezzo della combo ma niente per proteggerlo (contromagia o scarto).');
-        else righe.push('Hai un pezzo della combo e una protezione: buona base.');
+        if (chiave.length) v(1, .75, `Hai un pezzo della combo (${chiave.map(k => k.n).join(', ')}).`);
+        else v(-1, .75, 'Nessun pezzo della combo in mano.');
+        if (chiave.length && !prot) v(-1, .25, 'Niente per proteggere la combo (contromagia o scarto).');
+        if (prot) v(1, .25, 'Hai una protezione per la combo.');
       } else if (A.tipo === 'aggro') {
-        punti = (veloci ? 1.5 : 0) + (minacce ? 1 : 0) + (inter ? .5 : 0);
-        if (!veloci) righe.push('Nessuna giocata economica: per un mazzo veloce e\' una mano lenta.');
-        else if (minacce >= 2) righe.push('Hai piu\' di una minaccia e una partenza veloce: mano da aggro.');
+        if (minacce >= 2 && veloci >= 1) v(1, .5, 'Piu\' di una minaccia e una partenza veloce.');
       } else if (A.tipo === 'controllo') {
-        punti = (inter ? 2 : 0) + (cerca ? 1 : 0) + (veloci ? .5 : 0);
-        if (!inter) righe.push('Senza rimozioni ne\' contromagie ti manca la difesa.');
-      } else if (A.tipo === 'prison') {
-        const tass = conta(r => r.has('tassa') || r.has('contromagia'));
-        punti = (chiave.length ? 1.5 : 0) + (tass ? 1 : 0) + (veloci ? .5 : 0) + (minacce ? .5 : 0);
-        if (A.chiave.length && !chiave.length && !tass) righe.push('Nessuna carta che rallenta l\'avversario: il tuo mazzo vive di quelle.');
+        if (inter) v(1, .5, 'Hai interazione per difenderti.'); else v(-1, .75, 'Senza rimozioni ne\' contromagie ti manca la difesa.');
       } else if (A.tipo === 'tempo') {
-        punti = (veloci ? 1.5 : 0) + (inter ? 1 : 0) + (minacce ? .5 : 0) + (cerca ? .5 : 0);
-        if (!veloci || !inter) righe.push('Il tempo vive di creatura economica piu\' interazione: qui ne manca una delle due.');
+        if (veloci && inter) v(1, .5, 'Creatura economica e interazione: la base del tempo.');
+        else v(-1, .5, 'Manca la creatura economica o l\'interazione.');
+      } else if (A.tipo === 'prison') {
+        if (tass && !chiave.length) v(1, .75, 'Hai carte che rallentano l\'avversario.');
+        else if (!chiave.length && A.chiave.length) v(-1, .75, 'Nessuna carta che rallenta l\'avversario: il tuo mazzo vive di quelle.');
       }
+      chiave.filter(k => !usate.has(k.n)).slice(0, 2).forEach(k => v(1, A.tipo === 'prison' ? .5 : .25, k.t));
+      if (A.tipo === 'prison' && chiave.length && chiave.every(k => usate.has(k.n))) v(1, .5, 'Hai carte che rallentano l\'avversario.');
     }
-    let adj = 0;
-    const Bv = controId && ARCH ? ARCH.mazzi[controId] : null;
-    if (Bv) {
-      const hate = conta(r => r.has('hate-cimitero')), tass = conta(r => r.has('tassa')), rim = conta(r => r.has('rimozione'));
-      if (Bv.cimitero) righe.push(hate ? `Hai una carta contro il cimitero: ottima contro ${Bv.nome}.` : `${Bv.nome} usa il cimitero e qui non hai niente per fermarlo.`);
-      if (Bv.combo) righe.push(inter || tass ? `Hai interazione contro la combo di ${Bv.nome}: bene.` : `Nessuna interazione contro la combo di ${Bv.nome}: devi essere piu' veloce.`);
-      if (Bv.velocita === 3 && !veloci && !inter) righe.push(`${Bv.nome} e' molto veloce: questa mano e' lenta, rischiosa.`);
-      if ((Bv.tipo === 'aggro' || Bv.tipo === 'tempo') && !rim) righe.push(`${Bv.nome} gioca creature e qui non hai rimozioni.`);
-      if (Bv.blu) righe.push(`${Bv.nome} ha contromagie: le carte costose sono rischiose.`);
-      if (Bv.cimitero) adj += hate ? .5 : -.25;
-      if (Bv.combo) adj += (inter || tass) ? .5 : (Bv.velocita === 3 ? -.75 : -.5);
-      if (Bv.velocita === 3 && !veloci && !inter) adj -= .5;
-      if (Bv.tipo === 'aggro' || Bv.tipo === 'tempo') adj += rim ? .25 : -.25;
+    // Contro l'avversario scelto: solo cio' che dipende davvero da questa mano
+    const B = controId && ARCH ? ARCH.mazzi[controId] : null;
+    if (B) {
+      if (B.cimitero && hate) v(1, .5, `Hai una carta contro il cimitero: ottima contro ${B.nome}.`);
+      if (B.combo) {
+        if (inter || tass) v(1, .5, `Hai qualcosa per fermare la combo di ${B.nome}.`);
+        else if (nelMazzo(r => r.has('rimozione') || r.has('contromagia') || r.has('scarto') || r.has('tassa')) >= 3) v(-1, B.velocita === 3 ? .75 : .5, `Niente per fermare la combo di ${B.nome}: devi essere piu' veloce.`);
+      }
+      if (B.velocita === 3 && !veloci && !inter) v(-1, .5, `${B.nome} e' molto veloce e questa mano parte lenta.`);
+      if (B.tipo === 'aggro' || B.tipo === 'tempo') {
+        if (rim) v(1, .25, `Hai una rimozione per le creature di ${B.nome}.`);
+        else if (nelMazzo(r => r.has('rimozione')) >= 3) v(-1, .25, `Nessuna rimozione per le creature di ${B.nome}.`);
+      }
+      if (B.blu && non.filter(c => c.tot >= 4).length >= 2) v(-1, .25, `${B.nome} ha contromagie: due carte care sono rischiose.`);
     }
-    const livello = punti >= 2.5 ? 'buona' : punti >= 1.5 ? 'media' : 'debole';
-    adj += livello === 'buona' ? .5 : (livello === 'debole' ? -.5 : 0);
-    adj += Math.min(.5, chiave.length * .25);
-    adj = Math.max(-1, Math.min(1, adj));
-    return { righe, chiave, livello, punti, adj };
+    const adj = Math.max(-1.5, Math.min(1.5, voci.reduce((t, x) => t + x.s * x.w, 0)));
+    return { voci, adj, chiave };
   }
 
   /* ---------- Disegno ---------- */
