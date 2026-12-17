@@ -396,8 +396,19 @@ html[data-theme="light"] .opzione { background: rgba(255, 255, 255, .6); }
 .menu-sezioni { display: flex; gap: .4rem; padding: .3rem; margin: 0 auto 1.25rem; width: fit-content; max-width: 100%; border: 1px solid var(--linea); border-radius: 999px; background: var(--pannello); }
 .menu-sezioni button { min-height: 2.75rem; padding: 0 1.4rem; border: 0; border-radius: 999px; background: transparent; color: var(--testo); font-weight: 600; font-family: var(--font-titoli); letter-spacing: .06em; }
 .menu-sezioni button[aria-selected="true"] { background: linear-gradient(180deg, var(--oro-chiaro), var(--oro)); color: #1a1306; }
-body[data-sezione="mano"] .sezione-mazzo { display: none; }
-body[data-sezione="mazzo"] .sezione-mano { display: none; }
+.sezione-mano, .sezione-meta { display: none; }
+body[data-sezione="mano"] .sezione-mano, body[data-sezione="meta"] .sezione-meta { display: block; }
+body[data-sezione="mano"] .sezione-mazzo, body[data-sezione="meta"] .sezione-mazzo { display: none; }
+.riga-meta { padding: .6rem 0; border-top: 1px solid color-mix(in srgb, var(--linea) 60%, transparent); }
+.riga-meta:first-of-type { border-top: 0; }
+.riga-meta .k-motivo { margin: .15rem 0; }
+.fonte-sigla { color: var(--testo-2); font-size: .8rem; }
+.scontro { border: 1px solid var(--linea); border-radius: .8rem; margin-top: .7rem; background: rgba(0, 0, 0, .15); }
+html[data-theme="light"] .scontro { background: rgba(255, 255, 255, .5); }
+.scontro summary { cursor: pointer; padding: .8rem 1rem; display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; min-height: 2.75rem; }
+.scontro-corpo { padding: 0 1rem 1rem; }
+.scontro-corpo p { margin: .45rem 0; }
+.scontro-corpo a, .blocco a { color: var(--oro-chiaro); }
 
 /* ---- Mano di prova ---- */
 .mano-testa { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }

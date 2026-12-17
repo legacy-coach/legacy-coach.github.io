@@ -1,0 +1,14 @@
+{
+  "_nota": "Ruoli delle carte, scritti a mano da Claude per Death & Taxes: da far controllare all'amico esperto. Ruoli: veloce (giocata al turno 1-2), tassa, rimozione, cerca (pescata/ricerca), cara (carta costosa), protezione, equip.",
+  "Mother of Runes": { "ruoli": ["veloce", "protezione"], "testo": "Mother of Runes al turno 1 protegge le tue creature dalle rimozioni: e' una delle migliori aperture." },
+  "Thalia, Guardian of Thraben": { "ruoli": ["veloce", "tassa"], "testo": "Thalia al turno 2 rallenta combo e controllo: ottima contro mazzi di magie." },
+  "Stoneforge Mystic": { "ruoli": ["veloce", "cerca"], "testo": "Stoneforge Mystic cerca Batterskull o Kaldra Compleat: la tua carta piu' forte, se hai terre per usarla." },
+  "Aether Vial": { "ruoli": ["veloce"], "testo": "Aether Vial al turno 1 fa giocare le creature senza mana colorato, ma non produce mana: una mano con una sola terra resta troppo povera." },
+  "Swords to Plowshares": { "ruoli": ["rimozione"], "testo": "Swords to Plowshares e' la rimozione che costa 1: tienila per la minaccia che conta." },
+  "Solitude": { "ruoli": ["rimozione"], "testo": "Solitude si puo' giocare gratis (scartando una carta bianca) e rimuove una creatura: ti salva da un avversario veloce." },
+  "Skyclave Apparition": { "ruoli": ["rimozione"], "testo": "Skyclave Apparition toglie una carta dell'avversario al turno 3." },
+  "Wasteland": { "ruoli": [], "testo": "Wasteland non da' mana colorato: serve a distruggere terre speciali." },
+  "Rishadan Port": { "ruoli": ["tassa"], "testo": "Rishadan Port non da' mana colorato, ma tassa le terre dell'avversario." },
+  "Batterskull": { "ruoli": ["cara", "equip"], "testo": "Batterskull costa 5: senza Stoneforge o Vial e' lenta." },
+  "Kaldra Compleat": { "ruoli": ["cara", "equip"], "testo": "Kaldra Compleat costa 7: si gioca quasi solo con Stoneforge." }
+}

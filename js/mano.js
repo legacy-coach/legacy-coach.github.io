@@ -136,6 +136,32 @@
     return [...mancanti];
   }
 
+  /* Consigli che dipendono dalle carte: usano i ruoli scritti in data/ruoli.json (per ora Death & Taxes). */
+  let RUOLI = {};
+  fetch('data/ruoli.json').then(r => r.json()).then(j => { RUOLI = j; if (S.risultato) disegnaProva(); }).catch(() => {});
+
+  function consigliCarte(mano, g) {
+    const out = [];
+    const ruolo = c => (RUOLI[c.nome] && RUOLI[c.nome].ruoli) || [];
+    const non = mano.filter(c => !c.terra);
+    const k = g ? g.k : mano.filter(c => c.terra).length;
+    // Carte conosciute: una riga ciascuna (le piu' importanti per prime, massimo 3)
+    const note = [];
+    const visti = new Set();
+    non.forEach(c => { const r = RUOLI[c.nome]; if (r && !visti.has(c.nome)) { visti.add(c.nome); note.push(r.testo); } });
+    mano.filter(c => c.terra).forEach(c => { const r = RUOLI[c.nome]; if (r && !visti.has(c.nome) && r.testo) { visti.add(c.nome); note.push(r.testo); } });
+    if (note.length) lista3(out, note.slice(0, 3));
+    const veloci = non.filter(c => ruolo(c).includes('veloce') || c.tot <= 2).length;
+    const care = non.filter(c => ruolo(c).includes('cara')).length;
+    const cerca = non.some(c => ruolo(c).includes('cerca'));
+    if (k >= 2 && cerca) out.push('Con Stoneforge in mano e almeno due terre, la mano e\' forte: tendi a tenerla.');
+    if (g && g.esito === 'forse' && k <= 2 && veloci >= 2) out.push(`Hai ${veloci} giocate da 1-2 mana: con poche terre reggi meglio del solito, quindi tendi a tenere.`);
+    if (g && g.esito === 'forse' && k >= 5 && veloci <= 1) out.push('Molte terre e poche giocate economiche: meglio il mulligan.');
+    if (non.length && care === non.length) out.push('Hai solo carte molto care: non fai niente nei primi turni.');
+    return out;
+  }
+  function lista3(out, note) { note.forEach(n => out.push(n)); }
+
   function disegnaProva() {
     const box = $('#blocco-prova');
     if (!box) return;
@@ -162,6 +188,7 @@
         if (g.motivo) lista.push(g.motivo);
       }
       if (col.length) lista.push(`<span class="no">Attenzione:</span> con queste terre non hai il ${col.map(c => COLORI[c]).join(' e il ')} che servono a carte economiche della mano.`);
+      lista.push(...consigliCarte(tenute, g));
       const eco = tenute.filter(c => !c.terra && c.tot <= 2).length;
       if (tenute.length >= 6 && tenute.filter(c => !c.terra).length && !eco) lista.push('Nessuna carta che costa 2 o meno: la mano parte lenta.');
       verdetto = `<div class="verdetto">${lista.map(x => `<p>${x}</p>`).join('')}</div>`;
