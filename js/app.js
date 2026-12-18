@@ -105,8 +105,24 @@
     return t;
   }
 
+  function disegnaHome() {
+    const box = $('#home-mazzi');
+    if (!box) return;
+    if (!S.mazzi.length) { box.innerHTML = ''; return; }
+    const tile = m => {
+      const main = righe(m, false).filter(x => !/Land/.test(x.c.tipo) && x.c.immagini.length).sort((a, b) => b.c.cmc - a.c.cmc);
+      const tre = main.slice(0, 3).reverse();
+      const n = m.carte.filter(e => !e.side).reduce((t, e) => t + e.q, 0), sd = m.carte.filter(e => e.side).reduce((t, e) => t + e.q, 0);
+      return `<button class="home-mazzo" data-azione="apri-mazzo" data-mazzo="${m.id}">
+        <span class="ventaglio" aria-hidden="true">${tre.map(x => `<span class="vc">${immagineCarta(x.c, 'piccola')}</span>`).join('')}</span>
+        <span><b>${esc(m.nome)}</b><span class="n">${n} nel mazzo · ${sd} nel sideboard</span></span></button>`;
+    };
+    box.innerHTML = `<h2 class="titolo-sezione home-h2">I tuoi mazzi</h2><div class="home-mazzi-lista">${S.mazzi.map(tile).join('')}</div>`;
+  }
+
   function rendiMazzo() {
     rendiMazzoInterno();
+    disegnaHome();
     document.dispatchEvent(new CustomEvent('lc:mazzo'));       // le altre sezioni (mano di prova...) si aggiornano
   }
 
@@ -403,6 +419,7 @@
     S.mazzi.push(m);
     S.attivo = m.id;
     salvaTutto();
+    if (document.body.dataset.sezione === 'home') vaiSezione('mazzo');
     return m;
   }
 
@@ -675,7 +692,14 @@
     tema: () => applicaTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'),
     altre: () => altreCarte(),
     mazzi: () => { disegnaListaMazzi(); $('#dlg-mazzi').showModal(); },
-    'apri-mazzo': b => { S.attivo = b.dataset.mazzo; salvaTutto(); rendiMazzo(); aggiornaContatori(); $('#dlg-mazzi').close(); vai('mazzo'); },
+    home: ev => { vaiSezione('home'); },
+    esempio: async () => {
+      const gia = S.mazzi.find(m => m.nome === 'Death & Taxes 2027');
+      if (gia) { S.attivo = gia.id; salvaTutto(); }
+      else { avviso('Carico il mazzo di esempio…'); await creaEsempio(); }
+      rendiMazzo(); aggiornaContatori(); vaiSezione('mazzo'); vai('mazzo');
+    },
+    'apri-mazzo': b => { S.attivo = b.dataset.mazzo; salvaTutto(); rendiMazzo(); aggiornaContatori(); $('#dlg-mazzi').close(); vaiSezione('mazzo'); vai('mazzo'); },
     'elimina-mazzo': async b => {
       const m = S.mazzi.find(x => x.id === b.dataset.mazzo);
       if (!m) return;
@@ -684,6 +708,7 @@
       S.mazzi = S.mazzi.filter(x => x !== m);
       if (S.attivo === m.id) S.attivo = S.mazzi[0] ? S.mazzi[0].id : null;
       salvaTutto(); rendiMazzo(); aggiornaContatori(); disegnaListaMazzi();
+      if (!S.mazzi.length) { $('#dlg-mazzi').close(); vaiSezione('home'); }
     },
     nuovo: async () => {
       const nome = await chiedi({ titolo: 'Nuovo mazzo', testo: 'Che nome gli diamo?', campo: true, valore: 'Nuovo mazzo', ok: 'Crea' });
@@ -757,7 +782,7 @@
 
   document.addEventListener('click', ev => {
     const b = ev.target.closest('[data-azione]');
-    if (b && azioni[b.dataset.azione]) { azioni[b.dataset.azione](b); return; }
+    if (b && azioni[b.dataset.azione]) { if (b.tagName === 'A') ev.preventDefault(); azioni[b.dataset.azione](b); return; }
     const v = ev.target.closest('[data-vai]');
     if (v) { vai(v.dataset.vai); return; }
     const ch = ev.target.closest('[data-chip]');
@@ -834,7 +859,6 @@
   async function avvia() {
     iniziaChips();
     iniziaInstallazione();
-    if (!S.mazzi.length) await creaEsempio();
     if (!S.mazzi.find(m => m.id === S.attivo)) S.attivo = S.mazzi[0] ? S.mazzi[0].id : null;
     rendiMazzo();
     cercaCarte();

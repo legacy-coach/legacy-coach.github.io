@@ -15,13 +15,13 @@
 <meta name="apple-mobile-web-app-title" content="Legacy Coach">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=35">
+<link rel="stylesheet" href="css/style.css?v=36">
 </head>
-<body data-vista="mazzo" data-sezione="mazzo">
+<body data-vista="mazzo" data-sezione="home">
 <div class="sfondo" aria-hidden="true"></div>
 
 <header class="testata">
-  <a class="logo" href="./" aria-label="Legacy Coach, pagina iniziale">
+  <a class="logo" href="./" data-azione="home" aria-label="Legacy Coach, pagina iniziale">
     <svg class="ruota" viewBox="0 0 100 100" aria-hidden="true">
       <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2.5"/>
       <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/>
@@ -51,6 +51,45 @@
       <button class="btn btn-mini" data-azione="banner-chiudi" aria-label="Chiudi l'avviso">Non ora</button>
     </div>
   </div>
+  <section class="sezione sezione-home" id="sezione-home" aria-label="Pagina iniziale">
+    <div class="home-hero">
+      <div class="home-ruota" aria-hidden="true">
+        <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width=".8" opacity=".6"/><path d="M50 16 L82.3 39.5 L70 77.5 L30 77.5 L17.7 39.5 Z" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"/><circle cx="50" cy="20" r="11" fill="#f8f6d8" stroke="currentColor" stroke-width="1.6"/><circle cx="78.5" cy="40.7" r="11" fill="#0e68ab" stroke="currentColor" stroke-width="1.6"/><circle cx="67.6" cy="74.3" r="11" fill="#2a1d14" stroke="currentColor" stroke-width="1.6"/><circle cx="32.4" cy="74.3" r="11" fill="#d3202a" stroke="currentColor" stroke-width="1.6"/><circle cx="21.5" cy="40.7" r="11" fill="#00733e" stroke="currentColor" stroke-width="1.6"/></svg>
+      </div>
+      <p class="etichetta">Magic: The Gathering · Legacy</p>
+      <h1 class="home-titolo">Legacy Coach</h1>
+      <p class="home-sotto">Il tuo allenatore per Magic. Carica il mazzo, prova le mani di partenza e scopri come affrontare i mazzi che si giocano oggi.</p>
+    </div>
+
+    <div class="home-azioni">
+      <button class="home-azione primaria" data-azione="importa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>Importa il tuo mazzo</b><span>Incolla una lista, un file o un PDF: ci penso io a riconoscere le carte.</span>
+      </button>
+      <button class="home-azione" data-azione="nuovo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <b>Costruisci da zero</b><span>Cerca tra tutte le carte legali in Legacy e crea il tuo mazzo.</span>
+      </button>
+      <button class="home-azione" data-azione="esempio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5l11 6.5-11 6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        <b>Prova con un esempio</b><span>Carico un mazzo già pronto (Death &amp; Taxes) per vedere come funziona.</span>
+      </button>
+    </div>
+
+    <div id="home-mazzi"></div>
+
+    <h2 class="titolo-sezione home-h2">Cosa puoi fare</h2>
+    <div class="home-cose">
+      <div class="home-cosa cornice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="11" height="15" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 4h9.5A1.5 1.5 0 0 1 19 5.5V17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        <h3>Le tue carte, vere</h3><p>Il mazzo con le immagini originali, la curva di mana, i colori e la scelta dell'espansione di ogni carta.</p></div>
+      <div class="home-cosa cornice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l2-9 3 1 1-6 4 1-1 6 3 1-2 8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <h3>Mano di prova</h3><p>Pesca sette carte e ti dico se tenerle o fare mulligan, anche contro un avversario preciso. Puoi provare il sideboard.</p></div>
+      <div class="home-cosa cornice"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <h3>Meta e consigli</h3><p>Quali mazzi si giocano adesso e come affrontarli: cosa cercare, cosa cambiare dal sideboard.</p></div>
+    </div>
+    <p class="home-nota">Per ora solo <b>Legacy</b>; gli altri formati arriveranno dopo. Gratis, senza registrazione: i mazzi restano salvati solo su questo dispositivo.</p>
+  </section>
+
   <section class="intestazione-mazzo">
     <div class="titolo-mazzo">
       <p class="etichetta">Il tuo mazzo · Legacy</p>
@@ -182,11 +221,11 @@
 
 <div class="avviso" id="avviso" role="status" aria-live="polite"></div>
 
-<script src="js/scryfall.js?v=35"></script>
-<script src="js/lista.js?v=35"></script>
-<script src="js/simula.js?v=35"></script>
-<script src="js/app.js?v=35"></script>
-<script src="js/meta.js?v=35"></script>
-<script src="js/mano.js?v=35"></script>
+<script src="js/scryfall.js?v=36"></script>
+<script src="js/lista.js?v=36"></script>
+<script src="js/simula.js?v=36"></script>
+<script src="js/app.js?v=36"></script>
+<script src="js/meta.js?v=36"></script>
+<script src="js/mano.js?v=36"></script>
 </body>
 </html>
