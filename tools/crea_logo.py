@@ -4,6 +4,7 @@ I simboli sono quelli ufficiali di Scryfall, copiati in icone/simboli/."""
 import math, re, pathlib
 R = pathlib.Path(__file__).resolve().parent.parent / 'icone'
 C, RING, RM, RS = 100, 66, 20, 16.8
+SW1, SW2, SWP = 2.6, 1.1, 1.3   # spessori anello esterno, interno, pentagono
 AURA = 32          # centro, raggio anello, raggio medaglione, raggio simbolo
 ORDINE = ['W', 'U', 'B', 'R', 'G']              # dall'alto, in senso orario
 def interno(c):
@@ -93,12 +94,15 @@ def costruisci(anima, base=False):
 <defs><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d37e"/><stop offset=".55" stop-color="#cfa23f"/><stop offset="1" stop-color="#8c6417"/></linearGradient>{gradienti()}</defs>
 <g id="giro">{giro}
 {'' if base else ''.join(aure)}
-<circle cx="{C}" cy="{C}" r="{RING + 1.6}" fill="none" stroke="url(#oro)" stroke-width="2.6"/>
-<circle cx="{C}" cy="{C}" r="{RING - 1.6}" fill="none" stroke="url(#oro)" stroke-width="1.1"/>
-<path d="{pent}" fill="none" stroke="#cfa23f" stroke-width="1.3" stroke-linejoin="round" opacity=".8"/>
+<circle cx="{C}" cy="{C}" r="{RING + 1.6}" fill="none" stroke="url(#oro)" stroke-width="{SW1}"/>
+<circle cx="{C}" cy="{C}" r="{RING - 1.6}" fill="none" stroke="url(#oro)" stroke-width="{SW2}"/>
+<path d="{pent}" fill="none" stroke="#cfa23f" stroke-width="{SWP}" stroke-linejoin="round" opacity=".8"/>
 {''.join(med)}
 </g></svg>'''
 (R / 'logo.svg').write_text(costruisci(True), encoding='utf-8')
 (R / 'logo-statico.svg').write_text(costruisci(False), encoding='utf-8')
 (R / 'logo-base.svg').write_text(costruisci(False, True), encoding='utf-8')   # senza aure: le disegna js/logo.js
 print('ok')
+# Variante per icone e logo fisso: piu' piena, anello piu' spesso, medaglioni piu' grandi (visibile anche piccola)
+RING, RM, RS, SW1, SW2, SWP = 60, 27, 23.4, 5.0, 2.2, 2.4
+(R / 'logo-base-icona.svg').write_text(costruisci(False, True), encoding='utf-8')

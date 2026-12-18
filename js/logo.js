@@ -5,7 +5,8 @@
   const cont = document.querySelector('.home-ruota');
   if (!cont || !cont.querySelector('img')) return;
   const V = ((document.currentScript && document.currentScript.src.split('?v=')[1]) || '0');
-  const C = 100, RING = 66, RM = 20, PAD = 50, GIRO = 90;       // unita' del disegno (viewBox 200), secondi per un giro
+  const ICONA = /[?&]icona/.test(location.search);              // variante piena per icone e logo fisso (tools/logo_fisso.py)
+  const C = 100, RING = ICONA ? 60 : 66, RM = ICONA ? 27 : 20, PAD = 50, GIRO = 90, KS = RM / 20, FORZA = ICONA ? 1.4 : 1;       // unita' del disegno (viewBox 200), secondi per un giro
   const ORD = ['W', 'U', 'B', 'R', 'G'];
   const rnd = (a, b) => a + Math.random() * (b - a);
   const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
@@ -107,7 +108,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
     ctx.setTransform(s, 0, 0, s, PAD * s, PAD * s);
     const E = [0, 1, 2, 3, 4].map(emettitore);
-    const luce = (sp, x, y, r, a) => { ctx.globalAlpha = a; ctx.drawImage(sp, x - r, y - r, 2 * r, 2 * r); };
+    const luce = (sp, x, y, r, a) => { r *= KS; ctx.globalAlpha = Math.min(1, a * FORZA); ctx.drawImage(sp, x - r, y - r, 2 * r, 2 * r); };
     // 1) aloni di base
     ctx.globalCompositeOperation = 'source-over';
     luce(SP.gOmbra, E[2][0], E[2][1], 38, .75 + .2 * Math.sin(t * 1.1));
@@ -118,7 +119,7 @@
     luce(SP.gNatura, E[4][0], E[4][1], 32, .5 + .1 * Math.sin(t * 1.0 + 2));
     // 2) raggi del sole che girano piano
     ctx.save(); ctx.translate(E[0][0], E[0][1]);
-    for (let k = 0; k < 12; k++) { ctx.save(); ctx.rotate(t * .12 + k * Math.PI / 6); ctx.globalAlpha = (k % 2 ? .22 : .38) * (.85 + .15 * Math.sin(t * 1.5 + k)); ctx.drawImage(RAGGIO, -2.6, -38 - (k % 2) * 4, 5.2, 38 + (k % 2) * 4); ctx.restore(); }
+    for (let k = 0; k < 12; k++) { ctx.save(); ctx.rotate(t * .12 + k * Math.PI / 6); ctx.globalAlpha = (k % 2 ? .22 : .38) * (.85 + .15 * Math.sin(t * 1.5 + k)); ctx.drawImage(RAGGIO, -2.6 * KS, (-38 - (k % 2) * 4) * KS, 5.2 * KS, (38 + (k % 2) * 4) * KS); ctx.restore(); }
     ctx.restore();
     // 3) particelle
     parts.forEach(p => {
@@ -140,7 +141,7 @@
     ctx.globalCompositeOperation = 'lighter';
     for (let k = 0; k < 6; k++) {
       const a = k * 1.05 + t * (.25 + k * .03), r = 22 + 8 * Math.sin(t * .7 + k * 2);
-      luce(SP.lucciola, E[4][0] + Math.cos(a) * r, E[4][1] + Math.sin(a * 1.3) * r, 2.6, .35 + .65 * Math.abs(Math.sin(t * 1.6 + k * 1.7)));
+      luce(SP.lucciola, E[4][0] + Math.cos(a) * r * KS, E[4][1] + Math.sin(a * 1.3) * r * KS, 2.6, .35 + .65 * Math.abs(Math.sin(t * 1.6 + k * 1.7)));
     }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
@@ -169,7 +170,7 @@
 
   async function avvia() {
     try {
-      const r = await fetch('icone/logo-base.svg?v=' + V); if (!r.ok) return;
+      const r = await fetch((ICONA ? 'icone/logo-base-icona.svg' : 'icone/logo-base.svg') + '?v=' + V); if (!r.ok) return;
       const holder = document.createElement('div'); holder.className = 'logo-svg'; holder.innerHTML = await r.text();
       giro = holder.querySelector('#giro'); meds = [...holder.querySelectorAll('.med')];
       if (!giro || meds.length !== 5) return;
