@@ -524,6 +524,9 @@ body[data-sezione="home"] .sezione-mano, body[data-sezione="home"] .sezione-meta
 .home-hero { text-align: center; padding: clamp(1rem, 4vw, 2.5rem) 0 clamp(1rem, 3vw, 2rem); }
 .home-ruota { position: relative; width: clamp(12rem, 56vw, 25rem); margin: 0 auto 1.2rem; color: var(--oro); }
 .home-ruota::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side, color-mix(in srgb, var(--oro) 38%, transparent), transparent); z-index: -1; }
+/* il logo disegnato (di riserva) resta nascosto: compare solo se il logo animato non parte entro 2,5 s */
+.home-ruota > img { opacity: 0; animation: mostra-logo .3s 2.5s forwards; }
+@keyframes mostra-logo { to { opacity: 1; } }
 .home-ruota img, .logo-svg svg { display: block; width: 100%; height: auto; }
 .logo-svg { position: relative; z-index: 1; }
 .logo-canvas { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; pointer-events: none; z-index: 0; }
