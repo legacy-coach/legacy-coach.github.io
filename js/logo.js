@@ -52,7 +52,8 @@
   })();
 
   /* ---- Posizioni dei cinque medaglioni (ruotano con l'anello) ---- */
-  const angolo = () => (t / GIRO) * Math.PI * 2;
+  const FERMO = /[?&]fotogramma/.test(location.search);       // solo per fare il logo fisso (tools/logo_fisso.py): niente rotazione
+  const angolo = () => FERMO ? 0 : (t / GIRO) * Math.PI * 2;
   const emettitore = i => { const a = i * 1.2566370614 + angolo(); return [C + RING * Math.sin(a), C - RING * Math.cos(a)]; };
 
   function nuova(tipo, x, y, o) { if (parts.length < 420) parts.push(Object.assign({ tipo, x, y, vx: 0, vy: 0, et: 0, vita: 1, dim: 4, rot: 0, vr: 0, seme: Math.random() * 9 }, o)); }
@@ -145,7 +146,7 @@
   }
 
   function applicaRotazione() {
-    const g = (t / GIRO) * 360;
+    const g = FERMO ? 0 : (t / GIRO) * 360;
     giro.setAttribute('transform', `rotate(${g.toFixed(3)} ${C} ${C})`);
     meds.forEach(m => m.setAttribute('transform', `rotate(${(-g).toFixed(3)})`));
   }
