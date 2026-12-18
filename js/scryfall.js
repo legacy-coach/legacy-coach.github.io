@@ -61,6 +61,7 @@ const Scryfall = (() => {
       immagini: immagini(c).map(i => ({ piccola: i.small, normale: i.normal })),
       scryfall: c.scryfall_uri,
       nomeSet: c.set_name || '',
+      stampatoIt: c.lang === 'it' ? (c.printed_name || (c.card_faces || []).map(f => f.printed_name || '').filter(Boolean).join(' // ')) : '',
       data: c.released_at || ''
     };
   }

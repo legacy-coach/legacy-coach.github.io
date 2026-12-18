@@ -267,11 +267,37 @@
       R.carte = j.carte; R.prossima = j.prossima; R.totale = j.totale;
       j.carte.forEach(c => visti.set(c.id, c));
       rendiRisultati();
+      await aggiungiItaliano(token);
     } catch (e) {
       if (token !== R.token) return;
       $('#esito-cerca').textContent = 'Non riesco a collegarmi a Scryfall. Controlla la connessione e riprova.';
       $('#risultati').innerHTML = '';
     }
+  }
+
+  /* Nome in italiano ("Fulmine", "Madre delle Rune"): trova le carte e le mostra nella stampa originale (inglese), con il nome italiano sotto */
+  async function aggiungiItaliano(token) {
+    const testo = $('#q').value.trim();
+    if (testo.length < 3 || /[:<>=!"]/.test(testo)) return;
+    const p = [`lang:it ${testo}`];
+    if (R.colori.size) p.push('(' + [...R.colori].map(c => 'c:' + c.toLowerCase()).join(' or ') + ')');
+    if (R.tipi.size) p.push('(' + [...R.tipi].map(t => 't:' + t).join(' or ') + ')');
+    p.push('legal:legacy', 'game:paper');
+    try {
+      const it = await Scryfall.cerca(p.join(' '));
+      if (token !== R.token || !it.carte.length) return;
+      const gia = new Set(R.carte.map(c => c.nome));
+      const nomiIt = new Map();
+      it.carte.forEach(c => { if (!gia.has(c.nome) && !nomiIt.has(c.nome)) nomiIt.set(c.nome, c.stampatoIt || ''); });
+      const nomi = [...nomiIt.keys()].slice(0, 30);
+      if (!nomi.length) return;
+      const inglesi = await Scryfall.piuVecchie(nomi);
+      if (token !== R.token) return;
+      inglesi.forEach(c => { c.nomeIt = nomiIt.get(c.nome) || ''; visti.set(c.id, c); });
+      R.carte = R.carte.concat(inglesi.sort((x, y) => x.nome.localeCompare(y.nome)));
+      R.totale += inglesi.length;
+      rendiRisultati();
+    } catch (e) { /* la ricerca in inglese resta */ }
   }
 
   async function altreCarte() {
@@ -293,8 +319,8 @@
       ? `${R.totale.toLocaleString('it-IT')} ${R.totale === 1 ? 'carta trovata' : 'carte trovate'}`
       : 'Nessuna carta trovata. Prova con un altro nome.';
     $('#risultati').innerHTML = R.carte.map(c => `<div class="ris" data-id="${c.id}">
-        <button class="immagine inclina" data-azione="apri" data-id="${c.id}" aria-label="Apri ${esc(c.nome)}">${immagineCarta(c, 'piccola')}</button>
-        <p class="nome-ris">${esc(c.nome)}</p>
+        <button class="immagine inclina" data-azione="apri" data-id="${c.id}" aria-label="Apri ${esc(c.nome)}">${immagineCarta(c, 'normale')}</button>
+        <p class="nome-ris">${esc(c.nome)}</p>${c.nomeIt ? `<p class="nome-ris-it">${esc(c.nomeIt)}</p>` : ''}
         <p class="in-mazzo" data-contatore></p>
         <div class="bottoni-ris">
           <button class="btn-mini" data-azione="piu" data-id="${c.id}" data-side="0">+ Mazzo</button>
@@ -308,13 +334,16 @@
   function aggiornaContatori() {
     const m = mazzoAttivo();
     $$('.ris').forEach(el => {
-      const id = el.dataset.id;
+      const id = el.dataset.id, c = dati(id);
       const a = m ? (entry(m, id, false) || { q: 0 }).q : 0, b = m ? (entry(m, id, true) || { q: 0 }).q : 0;
+      let na = 0, nb = 0;                                   // copie con lo stesso nome, di qualunque espansione
+      if (m && c) m.carte.forEach(e => { const x = dati(e.id); if (x && x.nome === c.nome) { if (e.side) nb += e.q; else na += e.q; } });
       const t = [];
-      if (a) t.push(`Mazzo ×${a}`);
-      if (b) t.push(`Side ×${b}`);
-      el.querySelector('[data-contatore]').textContent = t.join(' · ');
-      el.classList.toggle('presente', !!(a || b));
+      if (na) t.push(`Mazzo ×${na}`);
+      if (nb) t.push(`Side ×${nb}`);
+      const altra = (na + nb) > (a + b) ? ' · altra espansione' : '';
+      el.querySelector('[data-contatore]').textContent = t.length ? t.join(' · ') + altra : '';
+      el.classList.toggle('presente', !!(na || nb));
     });
   }
 
@@ -349,6 +378,8 @@
         <div class="contatori" id="contatori-scheda"></div>
         <p class="nota"><a href="${esc(c.scryfall)}" target="_blank" rel="noopener">Apri su Scryfall</a></p>
       </div></div>`;
+    const fr = c.nome.split(' // ')[0];
+    stampeCorrenti = cacheStampe.get(fr) || null;
     aggiornaScheda();
     caricaStampe();
     caricaItaliano();
@@ -385,45 +416,77 @@
     if (id === schedaId) mostraTesto();
   }
 
-  /* ---------- Scelta dell'espansione (stampa) della carta, per le carte del mazzo aperto ---------- */
+  /* ---------- Scelta dell'espansione (stampa) della carta ---------- */
   const cacheStampe = new Map();
+  let stampeCorrenti = null;           // elenco delle stampe della carta aperta
   const nomeStampa = x => `${x.nomeSet || x.set.toUpperCase()} (${x.set.toUpperCase()}) · ${(x.data || '').slice(0, 4) || '?'} · n. ${x.numero}`;
+  const copie = id => { const m = mazzoAttivo(); return m ? { a: (entry(m, id, false) || { q: 0 }).q, b: (entry(m, id, true) || { q: 0 }).q } : { a: 0, b: 0 }; };
+  const testoCopie = ({ a, b }) => [a ? `${a} nel mazzo` : '', b ? `${b} nel side` : ''].filter(Boolean).join(' · ');
+  /* copie del mazzo con lo stesso NOME (qualunque espansione) */
+  function copiePerNomeCarta(nome) {
+    const m = mazzoAttivo(), r = { a: 0, b: 0, altre: 0 };
+    if (!m) return r;
+    m.carte.forEach(e => { const c = dati(e.id); if (c && c.nome === nome) { if (e.side) r.b += e.q; else r.a += e.q; if (e.id !== schedaId) r.altre += e.q; } });
+    return r;
+  }
+
   async function caricaStampe() {
     const box = $('#stampa-scheda');
-    const c = dati(schedaId), m = mazzoAttivo();
-    if (!box || !c || !m || !m.carte.some(e => e.id === schedaId)) { if (box) box.innerHTML = ''; return; }
+    const c = dati(schedaId);
+    if (!box || !c) return;
     const id = schedaId;
     const frontale = c.nome.split(' // ')[0];
-    box.innerHTML = '<p class="nota">Cerco le espansioni di questa carta…</p>';
     let lista = cacheStampe.get(frontale);
     if (!lista) {
+      box.innerHTML = '<p class="nota">Cerco le espansioni di questa carta…</p>';
       try { lista = await Scryfall.stampe(frontale); } catch (e) { lista = null; }
       if (lista && lista.length) cacheStampe.set(frontale, lista);
     }
     if (id !== schedaId || !$('#stampa-scheda')) return;
     if (!lista || !lista.length) { $('#stampa-scheda').innerHTML = '<p class="nota">Non riesco a caricare le espansioni (controlla la connessione).</p>'; return; }
     lista.forEach(x => { if (!S.carte[x.id]) visti.set(x.id, x); });
-    const att = lista.find(x => x.id === id) || c;
-    $('#stampa-scheda').innerHTML = `<p class="etichetta-gruppo">Espansione della carta</p>
-      <div class="tendina" data-tendina="stampa"><button type="button" class="tendina-bottone" aria-haspopup="listbox" aria-expanded="false"><span class="t-nome">${esc(nomeStampa(att))}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <ul class="tendina-lista" role="listbox" hidden>${lista.map(x => `<li role="option" aria-selected="${x.id === id}"><button type="button" data-azione="stampa" data-id="${esc(x.id)}"><span class="t-nome">${esc(nomeStampa(x))}</span></button></li>`).join('')}</ul></div>
-      <p class="nota">La prima della lista è l'espansione originale. Cambia solo l'immagine: il mazzo resta lo stesso.</p>`;
-    const sel = $('#stampa-scheda [aria-selected="true"]');
-    if (sel) { /* resta in cima: la lista si apre sulla scelta al tocco */ }
+    stampeCorrenti = lista;
+    renderStampe();
   }
 
-  function cambiaStampa(nuovoId) {
-    const m = mazzoAttivo(), nuova = dati(nuovoId);
-    if (!m || !nuova || nuovoId === schedaId) return;
-    const vecchio = schedaId;
-    m.carte.filter(e => e.id === vecchio).forEach(e => {
-      const gia = m.carte.find(x => x !== e && x.id === nuovoId && !!x.side === !!e.side);
-      if (gia) { gia.q += e.q; m.carte.splice(m.carte.indexOf(e), 1); } else e.id = nuovoId;
-    });
-    S.carte[nuovoId] = nuova;
-    salvaTutto(); rendiMazzo(); aggiornaContatori();
+  function renderStampe() {
+    const box = $('#stampa-scheda'), c = dati(schedaId);
+    if (!box || !c || !stampeCorrenti) return;
+    const lista = stampeCorrenti, id = schedaId;
+    const att = lista.find(x => x.id === id) || c;
+    const tot = copiePerNomeCarta(c.nome);
+    const mie = copie(id);
+    const riepilogo = (tot.a + tot.b)
+      ? `<p class="nota riepilogo-copie">Nel tuo mazzo hai <b>${tot.a}</b> ${tot.a === 1 ? 'copia' : 'copie'}${tot.b ? ` e <b>${tot.b}</b> nel side` : ''} di questa carta${tot.altre ? ` (${tot.altre} di un'altra espansione)` : ''}.</p>` : '';
+    const sostituisci = (!mie.a && !mie.b && tot.altre) ? `<button class="btn btn-mini" data-azione="sostituisci">Usa questa stampa al posto di quelle che hai nel mazzo</button>` : '';
+    box.innerHTML = `<p class="etichetta-gruppo">Espansione della carta</p>
+      <div class="tendina" data-tendina="stampa"><button type="button" class="tendina-bottone" aria-haspopup="listbox" aria-expanded="false"><span class="t-nome">${esc(nomeStampa(att))}</span><span class="t-quota">${esc(testoCopie(mie))}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <ul class="tendina-lista" role="listbox" hidden>${lista.map(x => `<li role="option" aria-selected="${x.id === id}"><button type="button" data-azione="stampa" data-id="${esc(x.id)}"><span class="t-nome">${esc(nomeStampa(x))}</span><span class="t-quota">${esc(testoCopie(copie(x.id)))}</span></button></li>`).join('')}</ul></div>
+      ${riepilogo}${sostituisci}
+      <p class="nota">La prima della lista è l'espansione originale. Le espansioni che hai già nel mazzo hanno scritto quante copie sono.</p>`;
+  }
+
+  /* guarda un'altra stampa della stessa carta (il mazzo non cambia) */
+  function vediStampa(nuovoId) {
+    if (!dati(nuovoId) || nuovoId === schedaId) return;
     schedaId = nuovoId; schedaFaccia = 0;
     disegnaScheda();
+  }
+
+  /* sposta tutte le copie del mazzo di questa carta (qualunque espansione) sulla stampa che stai guardando */
+  function sostituisciStampe() {
+    const m = mazzoAttivo(), nuova = dati(schedaId);
+    if (!m || !nuova) return;
+    const altre = m.carte.filter(e => { const c = dati(e.id); return c && c.nome === nuova.nome && e.id !== schedaId; });
+    if (!altre.length) return;
+    altre.forEach(e => {
+      const gia = m.carte.find(x => x !== e && x.id === schedaId && !!x.side === !!e.side);
+      if (gia) { gia.q += e.q; m.carte.splice(m.carte.indexOf(e), 1); } else e.id = schedaId;
+    });
+    S.carte[schedaId] = nuova;
+    salvaTutto(); rendiMazzo(); aggiornaContatori();
+    disegnaScheda();
+    avviso("Fatto: ora nel mazzo c'è questa stampa.");
   }
 
   function aggiornaScheda() {
@@ -435,6 +498,7 @@
       <button data-azione="meno" data-id="${schedaId}" data-side="${side}" aria-label="Togli una copia">−</button><span>${q(!!side)}</span>
       <button data-azione="piu" data-id="${schedaId}" data-side="${side}" aria-label="Aggiungi una copia">+</button></div></div>`;
     box.innerHTML = riga('Nel mazzo', 0) + riga('Nel sideboard', 1);
+    renderStampe();
   }
 
   /* ---------- Creazione dei mazzi e testo della lista ---------- */
@@ -720,7 +784,8 @@
     apri: b => apriScheda(b.dataset.id),
     piu: b => cambia(b.dataset.id, b.dataset.side === '1', 1),
     meno: b => cambia(b.dataset.id, b.dataset.side === '1', -1),
-    stampa: b => cambiaStampa(b.dataset.id),
+    stampa: b => vediStampa(b.dataset.id),
+    sostituisci: () => sostituisciStampe(),
     lingua: () => { schedaIT = !schedaIT; mostraTesto(); },
     gira: () => { schedaFaccia = (schedaFaccia + 1) % (dati(schedaId).immagini.length); disegnaScheda(); },
     chiudi: b => { const d = b.closest('dialog'); if (d) d.close(); },
