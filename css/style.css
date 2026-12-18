@@ -522,9 +522,11 @@ body[data-sezione="home"] .sezione-home { display: block; }
 body[data-sezione="home"] .intestazione-mazzo, body[data-sezione="home"] .menu-sezioni, body[data-sezione="home"] .sezione-mazzo,
 body[data-sezione="home"] .sezione-mano, body[data-sezione="home"] .sezione-meta, body[data-sezione="home"] #btn-imp-aggiungi { display: none; }
 .home-hero { text-align: center; padding: clamp(1rem, 4vw, 2.5rem) 0 clamp(1rem, 3vw, 2rem); }
-.home-ruota { position: relative; width: clamp(9rem, 40vw, 16rem); margin: 0 auto 1.2rem; color: var(--oro); }
+.home-ruota { position: relative; width: clamp(10rem, 44vw, 19rem); margin: 0 auto 1.2rem; color: var(--oro); }
 .home-ruota::before { content: ""; position: absolute; inset: -40%; background: radial-gradient(closest-side, color-mix(in srgb, var(--oro) 38%, transparent), transparent); z-index: -1; }
-.home-ruota img { display: block; width: 100%; height: auto; }
+.home-ruota img, .logo-svg svg { display: block; width: 100%; height: auto; }
+.logo-svg { position: relative; z-index: 1; }
+.logo-canvas { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; pointer-events: none; z-index: 0; }
 .home-hero .etichetta { margin: 0 0 .4rem; }
 .home-titolo { margin: 0; font-family: var(--font-titoli); font-size: clamp(2.2rem, 8vw, 4rem); letter-spacing: .08em; text-transform: uppercase; line-height: 1.1; background: linear-gradient(180deg, var(--oro-chiaro), var(--oro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .home-sotto { max-width: 38rem; margin: .9rem auto 0; font-size: clamp(1.02rem, 2.6vw, 1.2rem); color: var(--testo-2); line-height: 1.55; }

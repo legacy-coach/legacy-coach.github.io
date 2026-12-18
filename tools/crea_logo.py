@@ -78,7 +78,7 @@ def gradienti():
              '<linearGradient id="foglia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8cf07a"/><stop offset="1" stop-color="#1f9a45"/></linearGradient>')
     return extra + (g('aW', '#fff1a8', .95) + g('aU', '#3a9bff', .75) + g('aB', '#8a3fb8', .75) + g('aR', '#ff6a1a', .85) + g('aG', '#3fe07a', .7))
 
-def costruisci(anima):
+def costruisci(anima, base=False):
     p = [pos(i) for i in range(5)]
     pent = 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in p) + ' Z'
     giro = f'<animateTransform attributeName="transform" type="rotate" from="0 {C} {C}" to="360 {C} {C}" dur="90s" repeatCount="indefinite"/>' if anima else ''
@@ -87,12 +87,12 @@ def costruisci(anima):
     for i, c in enumerate(ORDINE):
         x, y = p[i]
         aure.append(f'<g transform="translate({x:.2f} {y:.2f})"><g>{contro}{aura(c, anima)}</g></g>')
-        med.append(f'<g transform="translate({x:.2f} {y:.2f})"><g>{contro}<circle r="{RM}" fill="url(#oro)"/><circle r="{RS + 1.2}" fill="#3b2c0c"/>'
+        med.append(f'<g transform="translate({x:.2f} {y:.2f})"><g class="med">{contro}<circle r="{RM}" fill="url(#oro)"/><circle r="{RS + 1.2}" fill="#3b2c0c"/>'
                    f'<g transform="translate({-RS} {-RS}) scale({2 * RS / 100})">{interno(c)}</g></g></g>')
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
 <defs><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d37e"/><stop offset=".55" stop-color="#cfa23f"/><stop offset="1" stop-color="#8c6417"/></linearGradient>{gradienti()}</defs>
-<g>{giro}
-{''.join(aure)}
+<g id="giro">{giro}
+{'' if base else ''.join(aure)}
 <circle cx="{C}" cy="{C}" r="{RING + 1.6}" fill="none" stroke="url(#oro)" stroke-width="2.6"/>
 <circle cx="{C}" cy="{C}" r="{RING - 1.6}" fill="none" stroke="url(#oro)" stroke-width="1.1"/>
 <path d="{pent}" fill="none" stroke="#cfa23f" stroke-width="1.3" stroke-linejoin="round" opacity=".8"/>
@@ -100,4 +100,5 @@ def costruisci(anima):
 </g></svg>'''
 (R / 'logo.svg').write_text(costruisci(True), encoding='utf-8')
 (R / 'logo-statico.svg').write_text(costruisci(False), encoding='utf-8')
+(R / 'logo-base.svg').write_text(costruisci(False, True), encoding='utf-8')   # senza aure: le disegna js/logo.js
 print('ok')
