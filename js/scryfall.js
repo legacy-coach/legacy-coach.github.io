@@ -135,5 +135,23 @@ const Scryfall = (() => {
     return out;
   }
 
-  return { cerca, collezione, piuVecchie, stampe, fuzzy, italiano, riduci };
+  /* Testo come STAMPATO sulla carta in italiano (stampa piu' recente in italiano). null se non esiste. */
+  async function stampaItaliana(nome) {
+    const q = `!"${pulito(nome)}" lang:it game:paper`;
+    const j = await richiesta(`${BASE}/cards/search?q=${encodeURIComponent(q)}&unique=prints&order=released&dir=desc`, { headers: { Accept: 'application/json' } });
+    if (!j || !j.data) return null;
+    for (const c of j.data) {
+      const facce = c.card_faces && c.card_faces.some(f => f.printed_text != null) ? c.card_faces : null;
+      const testo = facce ? facce.map(f => f.printed_text || '').join('\n//\n') : c.printed_text;
+      if (!testo && !(c.printed_name)) continue;
+      return {
+        nome: facce ? facce.map(f => f.printed_name || '').join(' // ') : (c.printed_name || ''),
+        tipo: facce ? facce.map(f => f.printed_type_line || '').join(' // ') : (c.printed_type_line || ''),
+        testo: testo || '', set: (c.set || '').toUpperCase(), nomeSet: c.set_name || ''
+      };
+    }
+    return null;
+  }
+
+  return { cerca, collezione, piuVecchie, stampaItaliana, stampe, fuzzy, italiano, riduci };
 })();

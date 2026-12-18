@@ -558,6 +558,9 @@ body[data-sezione="home"] .sezione-mano, body[data-sezione="home"] .sezione-meta
 .home-cosa p { margin: 0; color: var(--testo-2); line-height: 1.5; }
 .home-nota { margin: 1.5rem 0 .5rem; text-align: center; color: var(--testo-2); font-size: .92rem; }
 
+.scheda-nome-it { margin: -.3rem 0 .4rem; color: var(--testo-2); font-style: italic; }
+.scheda-nome-it:empty { display: none; }
+
 /* ==========================================================================
    2) DESKTOP (stile predefinito, da 1050px in su: nessuna @media)
    ========================================================================== */

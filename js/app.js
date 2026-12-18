@@ -339,9 +339,11 @@
         ${c.immagini.length > 1 ? '<button class="btn btn-mini" data-azione="gira">Gira la carta</button>' : ''}</div>
       <div class="scheda-testo">
         <h2 class="titolo-sezione">${esc(c.nome)}</h2>
+        <p class="scheda-nome-it" id="scheda-nome-it"></p>
         <p class="scheda-costo">${conSimboli(c.costo)}</p>
-        <p class="scheda-tipo">${esc(c.tipo)}</p>
-        <div class="scheda-oracolo">${c.testo.split('\n').map(r => r === '//' ? '<hr>' : `<p>${conSimboli(r)}</p>`).join('')}</div>
+        <p class="scheda-tipo" id="scheda-tipo">${esc(c.tipo)}</p>
+        <div class="scheda-oracolo" id="scheda-oracolo">${c.testo.split('\n').map(r => r === '//' ? '<hr>' : `<p>${conSimboli(r)}</p>`).join('')}</div>
+        <p class="nota" id="scheda-lingua"></p>
         <p class="stato">${leg}</p>
         <div id="stampa-scheda"></div>
         <div class="contatori" id="contatori-scheda"></div>
@@ -349,6 +351,38 @@
       </div></div>`;
     aggiornaScheda();
     caricaStampe();
+    caricaItaliano();
+  }
+
+  /* ---------- Testo della carta come stampato in italiano ---------- */
+  const cacheIt = new Map();       // nome (prima faccia) -> { ... } | false
+  let schedaIT = true;
+  function mostraTesto() {
+    const c = dati(schedaId);
+    if (!c || !$('#scheda-oracolo')) return;
+    const it = cacheIt.get(c.nome.split(' // ')[0]);
+    const usa = schedaIT && it;
+    const righe = t => t.split('\n').map(r => r === '//' ? '<hr>' : `<p>${conSimboli(r)}</p>`).join('');
+    $('#scheda-oracolo').innerHTML = usa ? righe(it.testo || c.testo) : righe(c.testo);
+    $('#scheda-tipo').textContent = usa && it.tipo ? it.tipo : c.tipo;
+    $('#scheda-nome-it').textContent = usa && it.nome && it.nome !== c.nome ? it.nome : '';
+    const l = $('#scheda-lingua');
+    if (it) l.innerHTML = `${usa ? 'Testo come stampato sulla carta in italiano' : 'Testo in inglese'} · <button class="btn-mini" data-azione="lingua">${usa ? 'Leggi in inglese' : 'Leggi in italiano'}</button>`;
+    else if (it === false) l.textContent = 'Questa carta non è mai stata stampata in italiano: il testo è in inglese.';
+    else l.textContent = 'Cerco il testo in italiano…';
+  }
+  async function caricaItaliano() {
+    const c = dati(schedaId);
+    if (!c) return;
+    const k = c.nome.split(' // ')[0], id = schedaId;
+    if (!cacheIt.has(k)) {
+      mostraTesto();
+      let r;
+      try { r = await Scryfall.stampaItaliana(k); } catch (e) { r = undefined; }
+      if (r === undefined) { if (id === schedaId && $('#scheda-lingua')) $('#scheda-lingua').textContent = 'Non riesco a caricare il testo in italiano (controlla la connessione).'; return; }
+      cacheIt.set(k, r || false);
+    }
+    if (id === schedaId) mostraTesto();
   }
 
   /* ---------- Scelta dell'espansione (stampa) della carta, per le carte del mazzo aperto ---------- */
@@ -687,6 +721,7 @@
     piu: b => cambia(b.dataset.id, b.dataset.side === '1', 1),
     meno: b => cambia(b.dataset.id, b.dataset.side === '1', -1),
     stampa: b => cambiaStampa(b.dataset.id),
+    lingua: () => { schedaIT = !schedaIT; mostraTesto(); },
     gira: () => { schedaFaccia = (schedaFaccia + 1) % (dati(schedaId).immagini.length); disegnaScheda(); },
     chiudi: b => { const d = b.closest('dialog'); if (d) d.close(); },
     tema: () => applicaTema(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'),
