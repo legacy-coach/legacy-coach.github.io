@@ -11,9 +11,11 @@ def interno(c):
 def pos(i):
     a = math.radians(i * 72)
     return C + RING * math.sin(a), C - RING * math.cos(a)
+def pent(r):
+    pts = [(C + r * math.sin(math.radians(i * 72)), C - r * math.cos(math.radians(i * 72))) for i in range(5)]
+    return 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts) + ' Z'
 def costruisci(anima):
     p = [pos(i) for i in range(5)]
-    stella = ' '.join(f'{"M" if k == 0 else "L"}{p[i][0]:.2f} {p[i][1]:.2f}' for k, i in enumerate([0, 2, 4, 1, 3])) + ' Z'
     giro = f'<animateTransform attributeName="transform" type="rotate" from="0 {C} {C}" to="360 {C} {C}" dur="90s" repeatCount="indefinite"/>' if anima else ''
     med = []
     for i, c in enumerate(ORDINE):
@@ -24,9 +26,8 @@ def costruisci(anima):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
 <defs><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d37e"/><stop offset=".55" stop-color="#cfa23f"/><stop offset="1" stop-color="#8c6417"/></linearGradient></defs>
 <g>{giro}
-<circle cx="{C}" cy="{C}" r="{RING + 1.6}" fill="none" stroke="url(#oro)" stroke-width="3.2"/>
-<circle cx="{C}" cy="{C}" r="{RING - 1.6}" fill="none" stroke="url(#oro)" stroke-width="1.4"/>
-<path d="{stella}" fill="none" stroke="#cfa23f" stroke-width="1.3" stroke-linejoin="round" opacity=".8"/>
+<path d="{pent(RING)}" fill="none" stroke="url(#oro)" stroke-width="3.2" stroke-linejoin="round"/>
+<path d="{pent(RING - 5.5)}" fill="none" stroke="#cfa23f" stroke-width="1.2" stroke-linejoin="round" opacity=".8"/>
 {''.join(med)}
 </g></svg>'''
 (R / 'logo.svg').write_text(costruisci(True), encoding='utf-8')
