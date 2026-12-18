@@ -1,7 +1,7 @@
 /* Service worker di Legacy Coach.
    Strategia: prima la rete (cosi' chi e' online vede sempre l'ultima versione), la copia salvata solo se manca la rete.
    CACHE_NAME e version.json vanno cambiati INSIEME a ogni modifica: lo fa tools/versione.py. */
-const CACHE_NAME = 'legacy-coach-v39';
+const CACHE_NAME = 'legacy-coach-v40';
 const BASE = [
   './', 'index.html', 'manifest.webmanifest', 'icone/logo-96.webp', 'icone/logo-512.webp', 'icone/favicon-64.png',
   'fonts/cinzel.woff2', 'fonts/inter.woff2',
